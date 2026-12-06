@@ -18,6 +18,12 @@ export { PhotoUpload1in, type PhotoUpload1inProps } from "./PhotoUpload1in";
 export { SectionCard, type SectionCardProps } from "./SectionCard";
 export { SignatureField, type SignatureFieldProps, type SignatureValue } from "./SignatureField";
 export {
+  FileUploadProvider,
+  UploadController,
+  type UploadControllerProps,
+  type UploadFn,
+} from "./UploadController";
+export {
   RadioWithOther,
   SelectWithOther,
   type RadioWithOtherProps,

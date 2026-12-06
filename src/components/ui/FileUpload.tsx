@@ -41,6 +41,8 @@ export type FileUploadProps = Pick<
   onBlur?: () => void;
   /** ความคืบหน้าการอัปโหลด 0–100 (parent เป็นคนอัปโหลด) · ไม่ส่ง = ไม่ได้อัปโหลดอยู่ */
   progress?: number;
+  /** กำลังอัปโหลดแต่ไม่รู้ความคืบหน้า (แถบวิ่งไม่แสดง %) */
+  uploading?: boolean;
   /** true = สถานะ error · string = แสดงข้อความ error (เช่น จาก zod หรืออัปโหลดไม่สำเร็จ) */
   error?: boolean | string;
   /** หัวข้อในกล่องอัปโหลด เช่น "สำเนาทะเบียนบ้าน" */
@@ -67,6 +69,7 @@ export const FileUpload = forwardRef<HTMLButtonElement, FileUploadProps>(functio
     onChange,
     onBlur,
     progress,
+    uploading = false,
     error,
     label,
     disabled,
@@ -93,7 +96,7 @@ export const FileUpload = forwardRef<HTMLButtonElement, FileUploadProps>(functio
     Boolean(errorMessage) || Boolean(error) || ariaInvalid === true || ariaInvalid === "true";
 
   const status: Status =
-    progress !== undefined && progress < 100 ? "uploading" : value ? "success" : "empty";
+    uploading || (progress !== undefined && progress < 100) ? "uploading" : value ? "success" : "empty";
 
   const acceptText = describeAccept(accept);
   const ariaDescribedBy = cx(describedBy, hintId, errorMessage && errorId) || undefined;
@@ -193,19 +196,21 @@ export const FileUpload = forwardRef<HTMLButtonElement, FileUploadProps>(functio
             <div className="flex items-center gap-2">
               <Icon name="loader" className="animate-spin text-primary-text" />
               <span className="min-w-0 flex-1 truncate text-body">{fileName}</span>
-              <span className="text-secondary text-text-muted">{Math.round(progress ?? 0)}%</span>
+              {progress !== undefined && (
+                <span className="text-secondary text-text-muted">{Math.round(progress)}%</span>
+              )}
             </div>
             <div
               role="progressbar"
               aria-label={`กำลังอัปโหลด ${fileName}`}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-valuenow={Math.round(progress ?? 0)}
+              aria-valuenow={progress !== undefined ? Math.round(progress) : undefined}
               className="h-1 w-full overflow-hidden bg-surface-muted rounded-pill"
             >
               <div
-                className="h-full bg-primary transition-[width]"
-                style={{ width: `${Math.min(100, Math.max(0, progress ?? 0))}%` }}
+                className={cx("h-full bg-primary transition-[width]", progress === undefined && "animate-pulse")}
+                style={{ width: `${progress === undefined ? 100 : Math.min(100, Math.max(0, progress))}%` }}
               />
             </div>
           </div>
@@ -226,7 +231,7 @@ export const FileUpload = forwardRef<HTMLButtonElement, FileUploadProps>(functio
               </div>
             </div>
             <div className="flex gap-2">
-              {isUploadedFile(value) && (
+              {isUploadedFile(value) && value.url && (
                 <Button
                   href={value.url}
                   variant="ghost"

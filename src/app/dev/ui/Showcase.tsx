@@ -32,7 +32,7 @@ import {
 import { formatThaiDate } from "@/lib/date-th";
 import { DocChecklistItem, FooterActionBar, FormRow, FormSheet } from "@/components/form";
 import { HeroBanner, PageContainer, PageHeader, PageTitle, SiteFooter } from "@/components/layouts";
-import { FormShowcase } from "./FormShowcase";
+import { ApplyPatternsShowcase, FormShowcase } from "./FormShowcase";
 import { SampleForm } from "./SampleForm";
 import { unmask } from "@/lib/mask";
 
@@ -81,6 +81,7 @@ const SECTIONS = [
   ["footer-bar", "FooterActionBar"],
   ["layouts", "Layouts"],
   ["layer-3", "③ Form components"],
+  ["form-patterns", "แพทเทิร์น S04/S05"],
   ["sample-form", "ฟอร์มตัวอย่าง (zod)"],
 ] as const;
 
@@ -153,6 +154,7 @@ export function Showcase() {
 
       <LayerHeading id="layer-3" title="③ Form components" description="ใช้ react-hook-form + zod จริง กด “ตรวจสอบ” ท้ายส่วนนี้เพื่อดู error ของทุกช่อง" />
       <FormShowcase />
+      <ApplyPatternsShowcase />
 
       <LayerHeading
         id="sample-form"

@@ -14,6 +14,11 @@ export type FormRowProps = {
   error?: string;
   /** เส้นคั่นใต้แถว (ตั้งต้น true) */
   divider?: boolean;
+  /**
+   * แถวที่มีหลายช่อง (เช่น NameGroup, AddressGroup): ครอบช่องด้วย role="group" ที่ป้ายชี้มา
+   * แทนการผูก label กับช่องเดียว (แต่ละช่องมีป้ายของตัวเอง)
+   */
+  group?: boolean;
   /** id ของช่องกรอก (ไม่ส่งจะสร้างให้) */
   id?: string;
   className?: string;
@@ -31,6 +36,7 @@ export function FormRow({
   helper,
   error,
   divider = true,
+  group = false,
   id,
   className,
   children,
@@ -51,12 +57,20 @@ export function FormRow({
       )}
     >
       <div className="md:w-form-label md:shrink-0 md:pt-2.5">
-        <Label id={labelId} htmlFor={controlId} required={required}>
+        <Label id={labelId} htmlFor={group ? undefined : controlId} required={required}>
           {label}
         </Label>
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        {typeof children === "function" ? children(controlProps) : children}
+        {group ? (
+          <div role="group" aria-labelledby={labelId} aria-describedby={controlProps["aria-describedby"]}>
+            {typeof children === "function" ? children(controlProps) : children}
+          </div>
+        ) : typeof children === "function" ? (
+          children(controlProps)
+        ) : (
+          children
+        )}
         {helper && <HelperText id={helperId}>{helper}</HelperText>}
         {error && <ErrorText id={errorId}>{error}</ErrorText>}
       </div>

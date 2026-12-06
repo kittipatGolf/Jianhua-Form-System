@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch, Controller } from "react-hook-form";
+import type { FileRef } from "@/types/file";
 import { z } from "zod";
 import { Button, DatePicker, Input, useToast } from "@/components/ui";
 import {
@@ -11,6 +12,7 @@ import {
   ConditionalUpload,
   DocChecklistItem,
   Field,
+  FileUploadProvider,
   FormRow,
   NameGroup,
   PhotoUpload1in,
@@ -18,6 +20,8 @@ import {
   SectionCard,
   SelectWithOther,
   SignatureField,
+  UploadController,
+  type UploadFn,
 } from "@/components/form";
 import {
   addressSchema,
@@ -250,5 +254,93 @@ export function FormShowcase() {
         </Button>
       </div>
     </form>
+  );
+}
+
+/* ---------- แพทเทิร์นของฟอร์มสมัคร S04 / S05 ---------- */
+
+/** อัปโหลดปลอม: รอ 1.2 วินาทีแล้วคืน FileRef (หน้าจริงส่ง uploadFile จาก "@/api") */
+const fakeUpload: UploadFn = (file) =>
+  new Promise<FileRef>((resolve) =>
+    setTimeout(
+      () =>
+        resolve({ id: crypto.randomUUID(), name: file.name, size: file.size, mime: file.type, url: URL.createObjectURL(file) }),
+      1200,
+    ),
+  );
+
+const LIFE_STATUSES = [
+  { value: "alive", label: "มีชีวิตอยู่" },
+  { value: "deceased", label: "เสียชีวิต" },
+];
+
+/**
+ * FileUploadProvider + UploadController · SectionCard flush · FormRow group
+ * ConditionalUpload / RadioWithOther แบบ labelPosition="side" variant="boxed" · AddressGroup sameAsReadOnly
+ */
+export function ApplyPatternsShowcase() {
+  const toast = useToast();
+  const { control } = useForm({
+    defaultValues: {
+      photo: null as FileRef | null,
+      birthCertFile: null as FileRef | null,
+      hasIdCard: "",
+      idCardFile: null as FileRef | null,
+      lifeStatus: "",
+      lifeStatusOther: "",
+      student: emptyAddress(),
+      parent: emptyAddress(),
+    },
+  });
+
+  return (
+    <FileUploadProvider upload={fakeUpload}>
+      <div id="form-patterns" className="flex scroll-mt-6 flex-col border border-border bg-surface px-module-mobile rounded-card md:px-module">
+        <SectionCard flush no={1} title="SectionCard flush (วางใน FormSheet)" description="แถบหัวชนขอบการ์ด · เลขสี่เหลี่ยม">
+          <FormRow label="รูปชุดนักเรียน 1 นิ้ว" required helper={'UploadController kind="photo1in" · อัปโหลดทันที (ปลอม 1.2 วินาที)'}>
+            {(p) => <UploadController {...p} control={control} name="photo" kind="photo1in" />}
+          </FormRow>
+          <FormRow label="สำเนาสูติบัตรนักเรียน" required helper="UploadController · เก็บ FileRef ในฟอร์ม">
+            {(p) => <UploadController {...p} control={control} name="birthCertFile" />}
+          </FormRow>
+          <ConditionalUpload
+            control={control}
+            name="hasIdCard"
+            fileName="idCardFile"
+            label={'ConditionalUpload labelPosition="side"'}
+            yesLabel="มีบัตรประจำตัวประชาชน"
+            noLabel="ไม่มีบัตรประจำตัวประชาชน"
+            uploadLabel="สำเนาบัตรประจำตัวประชาชน"
+            labelPosition="side"
+            variant="boxed"
+          />
+          <RadioWithOther
+            control={control}
+            name="lifeStatus"
+            otherName="lifeStatusOther"
+            label={'RadioWithOther labelPosition="side"'}
+            required
+            options={LIFE_STATUSES}
+            variant="boxed"
+            labelPosition="side"
+            onValueChange={(v) => toast.show({ type: "success", message: `onValueChange: ${v}` })}
+          />
+          <FormRow label="ที่อยู่นักเรียน (FormRow group)" required group>
+            <AddressGroup control={control} name="student" />
+          </FormRow>
+          <FormRow label="ที่อยู่บิดา (sameAsReadOnly)" required group divider={false}>
+            <AddressGroup
+              control={control}
+              name="parent"
+              withUpload
+              showSameAs
+              sameAsSource="student"
+              sameAsReadOnly
+              sameAsLabel="ใช้ที่อยู่เดียวกับนักเรียน"
+            />
+          </FormRow>
+        </SectionCard>
+      </div>
+    </FileUploadProvider>
   );
 }
