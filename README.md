@@ -1,16 +1,12 @@
 # Jianhua Form System
 
-| ส่วน | เทคโนโลยี | โฟลเดอร์ |
-| --- | --- | --- |
-| Frontend | Next.js (App Router) + TypeScript + Tailwind CSS | [`frontend/`](frontend/) |
-| Backend | PHP (REST API, JSON) | [`backend/`](backend/) |
+Repo นี้เป็นส่วน **Frontend** เท่านั้น: Next.js (App Router) + TypeScript + Tailwind CSS
 
-Frontend กับ Backend แยกกันอิสระ คุยกันผ่าน REST API (JSON) เท่านั้น
+Backend (PHP REST API) แยกอยู่ต่างหาก คุยกับ Frontend ผ่าน REST API (JSON) เท่านั้น
 
-## เริ่มต้น (Frontend)
+## เริ่มต้น
 
 ```bash
-cd frontend
 npm install
 cp .env.example .env.local   # ครั้งแรกครั้งเดียว
 npm run dev                  # http://localhost:3000
@@ -18,8 +14,8 @@ npm run dev                  # http://localhost:3000
 
 ## ทำ UI ก่อน, Backend ทีหลัง
 
-1. ช่วงนี้ตั้ง `NEXT_PUBLIC_USE_MOCK=true` ใน `frontend/.env.local`
-2. เรียก API ผ่าน `apiFetch()` ใน [`frontend/src/lib/api.ts`](frontend/src/lib/api.ts) เสมอ พร้อมใส่ข้อมูล `mock`:
+1. ช่วงนี้ตั้ง `NEXT_PUBLIC_USE_MOCK=true` ใน `.env.local`
+2. เรียก API ผ่าน `apiFetch()` ใน [`src/lib/api.ts`](src/lib/api.ts) เสมอ พร้อมใส่ข้อมูล `mock`:
 
    ```ts
    const forms = await apiFetch<Form[]>("/forms", { mock: mockForms });
