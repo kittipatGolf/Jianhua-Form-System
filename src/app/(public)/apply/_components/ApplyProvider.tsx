@@ -15,9 +15,9 @@ import {
 } from "react";
 import { useForm, type FieldPath, type FieldValues, type Resolver, type UseFormReturn } from "react-hook-form";
 import type { z } from "zod";
-import { getApplication, isApiError } from "@/api";
+import { getApplication, isApiError, uploadFile } from "@/api";
 import { Button, Modal, useToast } from "@/components/ui";
-import type { DraftStatus } from "@/components/form";
+import { FileUploadProvider, type DraftStatus } from "@/components/form";
 import { mergeDeep } from "@/lib/object";
 import {
   clearCurrentApplicationId,
@@ -290,7 +290,8 @@ export function ApplyProvider({ children }: { children: ReactNode }) {
 
   return (
     <ApplyContext.Provider value={value}>
-      {children}
+      {/* ช่องแนบไฟล์ทุกช่องในฟอร์มอัปโหลดทันทีและเก็บ FileRef */}
+      <FileUploadProvider upload={uploadFile}>{children}</FileUploadProvider>
 
       <Modal
         open={askApp}
