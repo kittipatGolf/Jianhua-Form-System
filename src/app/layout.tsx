@@ -1,29 +1,28 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Thai, Geist_Mono } from "next/font/google";
+import { Kanit } from "next/font/google";
+import { ToastProvider } from "@/components/ui";
+import { content } from "@/lib/content";
 import "./globals.css";
 
-const notoSansThai = Noto_Sans_Thai({
-  variable: "--font-noto-sans-thai",
-  subsets: ["latin", "thai"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+// Kanit ไม่ใช่ variable font จึงต้องระบุ weight ที่ใช้ (ตาม tokens: 400/500/600)
+const kanit = Kanit({
+  variable: "--font-kanit",
+  weight: ["400", "500", "600"],
+  subsets: ["thai", "latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Jianhua Form System",
-  description: "Jianhua Form System",
+  title: `ระบบรับสมัครนักเรียน ${content.school.nameTh}`,
+  description: `รับสมัครนักเรียน ปีการศึกษา ${content.admission.academicYearBE}`,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="th"
-      className={`${notoSansThai.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="th" className={`${kanit.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col">
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }
