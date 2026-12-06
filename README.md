@@ -15,11 +15,15 @@ npm run dev                  # http://localhost:3000
 ## ทำ UI ก่อน, Backend ทีหลัง
 
 1. ช่วงนี้ตั้ง `NEXT_PUBLIC_USE_MOCK=true` ใน `.env.local`
-2. เรียก API ผ่าน `apiFetch()` ใน [`src/lib/api.ts`](src/lib/api.ts) เสมอ พร้อมใส่ข้อมูล `mock`:
+2. หน้าเว็บเรียกข้อมูลผ่านฟังก์ชันใน [`src/api`](src/api/index.ts) เสมอ (import จาก `"@/api"`):
 
    ```ts
-   const forms = await apiFetch<Form[]>("/forms", { mock: mockForms });
+   import { getApplication } from "@/api";
+   const app = await getApplication(id);
    ```
+
+   แต่ละฟังก์ชันสลับเองระหว่าง `src/api/_mock` (ข้อมูลจำลองบน localStorage) กับ `src/api/_http` (เรียก PHP)
+   ตามค่า `NEXT_PUBLIC_USE_MOCK` · error ทุกแบบเป็น `ApiError` ที่มีข้อความภาษาไทย
 
 3. เมื่อ PHP พร้อม: ตั้ง `NEXT_PUBLIC_USE_MOCK=false` และ `PHP_API_URL=http://localhost:8000`
    แล้ว restart `npm run dev`. Next.js จะ proxy `/api/*` ไปที่ PHP ให้ (ไม่ติด CORS)
