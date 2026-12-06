@@ -1,20 +1,17 @@
 /**
  * 4 ขั้นของฟอร์มสมัคร: slug, ชื่อใน Stepper, schema ของขั้น และ sections
  * schema ของแต่ละขั้นตรวจเฉพาะ key ของขั้นนั้นในค่าทั้งฟอร์ม เช่น { general: {...} }
- *
- * TODO(ui): ขั้น student และ family ยังไม่มี UI จึงใช้ pendingSection() ซึ่งผ่านทุกค่า
- * เมื่อทำ UI ของขั้นไหน ให้ใส่ schema จริงของ section แทน (ใช้ชิ้นจาก "@/lib/validation/schemas")
+ * schema ของ S04 / S05 อยู่ใน ./schema/student.ts และ ./schema/family.ts
  */
 import { z } from "zod";
 import type { ApplyStepSlug, GradeLevel } from "@/types/application";
 // test (node --experimental-strip-types) import ไฟล์นี้ตรง ๆ จึงใช้ path แบบ relative + .ts แทน "@/"
 import { messages } from "../../../../lib/validation/messages.ts";
+import { familySection } from "./schema/family.ts";
+import { studentSection } from "./schema/student.ts";
 
 /** ตัวเลือกบังคับ ("" = ยังไม่เลือก) เหมือน requiredSelect() ใน @/lib/validation/schemas */
 const requiredSelect = () => z.string().min(1, messages.requiredSelect);
-
-/** schema ชั่วคราวของขั้นที่ยังไม่มี UI: รับทุกค่า */
-const pendingSection = () => z.looseObject({});
 
 /** ระดับชั้นที่ไม่มีชั้นย่อย (ไม่ต้องเลือกชั้น) */
 const LEVELS_WITHOUT_GRADE: readonly string[] = ["pre-kindergarten"] satisfies GradeLevel[];
@@ -69,14 +66,14 @@ export const APPLY_STEPS: readonly ApplyStep[] = [
     slug: "student",
     label: "ข้อมูลนักเรียน",
     screen: "S04",
-    schema: z.object({ student: pendingSection() }),
+    schema: z.object({ student: studentSection() }),
     sections: [],
   },
   {
     slug: "family",
     label: "ข้อมูลบิดา มารดา และผู้ปกครอง",
     screen: "S05",
-    schema: z.object({ family: pendingSection() }),
+    schema: z.object({ family: familySection() }),
     sections: [],
   },
   {
@@ -98,7 +95,7 @@ export const stepIndex = (slug: ApplyStepSlug) => STEP_SLUGS.indexOf(slug);
 /** schema ของทุกขั้นรวมกัน (ใช้ตอนตรวจก่อนส่งที่หน้า review) */
 export const fullSchema = z.object({
   general: generalSection(),
-  student: pendingSection(),
-  family: pendingSection(),
+  student: studentSection(),
+  family: familySection(),
   other: otherSection(),
 });

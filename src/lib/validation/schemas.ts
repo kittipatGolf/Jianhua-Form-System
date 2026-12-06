@@ -1,15 +1,18 @@
 /**
  * ชิ้นส่วน zod schema ที่ใช้ซ้ำในฟอร์ม: ประกอบเป็น schema ของแต่ละหน้าได้เลย
  * ข้อความ error มาจาก ./messages ทั้งหมด
+ *
+ * test (node --experimental-strip-types) import ไฟล์นี้ผ่าน schema ของฟอร์มสมัคร
+ * จึงใช้ path แบบ relative + .ts แทน "@/" (ยกเว้น import type ซึ่งถูกตัดทิ้งตอนรัน)
  */
 import { z } from "zod";
 import type { SignatureValue } from "@/types/application";
-import { OTHER_VALUE } from "@/lib/data/prefixes";
-import { toYMD } from "@/lib/date";
-import { checkFile, describeAccept, isUploadedFile, type UploadedFile } from "@/lib/file";
-import { unmask } from "@/lib/mask";
-import { messages } from "./messages";
-import { isValidThaiId } from "./thai-id";
+import { OTHER_VALUE } from "../data/prefixes.ts";
+import { toYMD } from "../date.ts";
+import { checkFile, describeAccept, isFileRef, isUploadedFile, type UploadedFile } from "../file.ts";
+import { unmask } from "../mask.ts";
+import { messages } from "./messages.ts";
+import { isValidThaiId } from "./thai-id.ts";
 
 /* ---------- ข้อความ / ตัวเลือก ---------- */
 
@@ -53,6 +56,7 @@ export type FileValue = File | UploadedFile | null;
 
 /**
  * ไฟล์แนบ: File (เพิ่งเลือก) หรือ {name, url} (อัปโหลดแล้ว) หรือ null
+ * รับ FileRef จาก api.uploadFile() ด้วย (ฟอร์มสมัครเก็บ FileRef ผ่าน UploadController)
  * ตรวจชนิดและขนาดซ้ำฝั่ง schema เผื่อค่าถูกตั้งโดยไม่ผ่าน FileUpload
  */
 export const fileSchema = ({
@@ -68,7 +72,9 @@ export const fileSchema = ({
   typeMessage?: string;
   sizeMessage?: string;
 } = {}) =>
-  z.custom<FileValue>((v) => v === null || v === undefined || v instanceof File || isUploadedFile(v))
+  z.custom<FileValue>(
+    (v) => v === null || v === undefined || v instanceof File || isUploadedFile(v) || isFileRef(v),
+  )
     .superRefine((v, ctx) => {
       if (!v) {
         if (required) ctx.addIssue({ code: "custom", message: messages.requiredFile });
