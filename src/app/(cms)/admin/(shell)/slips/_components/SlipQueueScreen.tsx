@@ -23,6 +23,8 @@ import { DATE_RANGES } from "../../../_lib/application-filters";
 
 const { admission, payment, cms } = content;
 const { pages, slipQueue: text, applications } = cms;
+// CMS/StatusBadge ใน A05 ใช้ label 14 px และระยะรอบจุดตาม Figma
+const pendingBadgeClass = "gap-1.5! py-0.75! pe-2.5!";
 const columns: DataTableColumn<SlipQueueRow>[] = [
   {
     key: "no", header: applications.columns.no, width: "w-42", variant: "link",
@@ -36,8 +38,8 @@ const columns: DataTableColumn<SlipQueueRow>[] = [
     render: (row) => <span className="whitespace-nowrap tabular-nums">{row.slipAt ? formatThaiDateTime(row.slipAt) : "—"}</span>,
   },
   {
-    key: "status", header: applications.columns.status, width: "w-36",
-    render: () => <StatusBadge status="slip-pending" />,
+    key: "status", header: applications.columns.status, width: "w-36.5",
+    render: () => <StatusBadge status="slip-pending" className={pendingBadgeClass} />,
   },
 ];
 
@@ -155,14 +157,16 @@ export function SlipQueueScreen() {
 
       <Card>
         <DataTable
+          className="[&_tbody_td:last-child]:py-0"
           caption={pages.slips.title}
           columns={[
             ...columns,
             {
-              key: "check", srHeader: text.check, width: "w-32", align: "end",
+              key: "check", srHeader: text.check, width: "w-35", align: "end",
               render: (row) => (
                 <Button
                   variant="secondary"
+                  className="whitespace-nowrap"
                   aria-label={`${text.check} ${row.no}`}
                   onClick={() => openReview(row)}
                 >
@@ -204,10 +208,11 @@ export function SlipQueueScreen() {
           title={
             <span className="flex flex-wrap items-center gap-3">
               <span>{selected.no} · {formatPersonName(selected.studentName)}</span>
-              <StatusBadge status="slip-pending" />
+              <StatusBadge status="slip-pending" className={pendingBadgeClass} />
             </span>
           }
           size="lg"
+          layout="divided"
           className="md:max-w-200"
           onClose={() => { if (!saving) setSelected(undefined); }}
           disableBackdropClose={Boolean(saving)}
@@ -269,7 +274,8 @@ export function SlipQueueScreen() {
                     ref={noteInput}
                     value={note}
                     readOnly={Boolean(saving)}
-                    placeholder={text.notePlaceholder}
+                    placeholder={noteError ? undefined : text.notePlaceholder}
+                    className={noteError ? "border-strong focus-visible:border-danger!" : undefined}
                     onChange={(event) => {
                       setNote(event.target.value);
                       if (event.target.value.trim()) setNoteError(false);
