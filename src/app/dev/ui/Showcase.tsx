@@ -5,6 +5,19 @@ import {
   Alert,
   Badge,
   Button,
+  Card,
+  DataTable,
+  DetailList,
+  DetailRow,
+  EmptyState,
+  FileListItem,
+  FilterBar,
+  IconButton,
+  Pagination,
+  StatCard,
+  Timeline,
+  TimelineItem,
+  type DataTableColumn,
   Checkbox,
   ConfirmModal,
   CopyButton,
@@ -34,7 +47,17 @@ import {
 } from "@/components/ui";
 import { formatThaiDate } from "@/lib/date-th";
 import { DocChecklistItem, FooterActionBar, FormRow, FormSheet, ReviewList, ReviewSection } from "@/components/form";
-import { HeroBanner, PageContainer, PageHeader, PageTitle, SiteFooter } from "@/components/layouts";
+import {
+  CmsBrand,
+  CmsPageHeading,
+  CmsSidebar,
+  CmsTopBar,
+  HeroBanner,
+  PageContainer,
+  PageHeader,
+  PageTitle,
+  SiteFooter,
+} from "@/components/layouts";
 import { ApplyPatternsShowcase, FormShowcase } from "./FormShowcase";
 import { SampleForm } from "./SampleForm";
 import { unmask } from "@/lib/mask";
@@ -84,6 +107,8 @@ const SECTIONS = [
   ["footer-bar", "FooterActionBar"],
   ["review-done", "ReviewSection · Panel · CopyButton · ResultState"],
   ["layouts", "Layouts"],
+  ["cms", "CMS: Sidebar · TopBar · PageHeading"],
+  ["cms-data", "CMS: StatCard · Card · DataTable · Pagination · FilterBar · DetailRow · Timeline · EmptyState · FileListItem"],
   ["layer-3", "③ Form components"],
   ["form-patterns", "แพทเทิร์น S04/S05"],
   ["sample-form", "ฟอร์มตัวอย่าง (zod)"],
@@ -156,6 +181,8 @@ export function Showcase() {
       <FooterActionBarSection />
       <ReviewDoneSection />
       <LayoutsSection />
+      <CmsSection />
+      <CmsDataSection />
 
       <LayerHeading id="layer-3" title="③ Form components" description="ใช้ react-hook-form + zod จริง กด “ตรวจสอบ” ท้ายส่วนนี้เพื่อดู error ของทุกช่อง" />
       <FormShowcase />
@@ -790,6 +817,191 @@ function ReviewDoneSection() {
           </ResultState>
           <ResultState tone="danger" icon="alert-circle" title="ไม่พบใบสมัคร" description="กรุณาเริ่มสมัครใหม่" />
         </div>
+      </Demo>
+    </Section>
+  );
+}
+
+function CmsSection() {
+  const [loading, setLoading] = useState(false);
+  const brand = { name: "โรงเรียนเจี้ยนหัว", subName: "Jianhua School", logoSrc: "/images/logo.png" };
+  return (
+    <Section id="cms" title="CMS: CmsSidebar · CmsTopBar · CmsPageHeading · CmsBrand (desktop)">
+      <Demo label="CmsBrand (หน้าเข้าสู่ระบบ)">
+        <CmsBrand {...brand} className="px-5 py-3 rounded-button" />
+      </Demo>
+      <Demo label="CmsSidebar + CmsTopBar + CmsPageHeading · ตัวเลขบนเมนู · กดออกจากระบบดู loading · ผู้ใช้กำลังโหลด = Skeleton">
+        <div className="flex h-150 w-full overflow-hidden border border-border">
+          <CmsSidebar
+            brand={{ ...brand, href: "#cms" }}
+            caption="ระบบรับสมัคร · หลังบ้าน"
+            groups={[
+              {
+                label: "งานประจำ",
+                items: [
+                  { href: "#cms", label: "ภาพรวม", icon: "dashboard", active: true },
+                  { href: "#cms-1", label: "ใบสมัคร", icon: "inbox" },
+                  { href: "#cms-2", label: "ตรวจสลิป", icon: "receipt", count: 12, countLabel: "รอตรวจ" },
+                  { href: "#cms-3", label: "รับมอบตัว", icon: "clipboard-check", count: 5, countLabel: "รอรับมอบตัว" },
+                ],
+              },
+              {
+                label: "ตั้งค่าระบบ",
+                items: [
+                  { href: "#cms-4", label: "รอบรับสมัคร", icon: "layers" },
+                  { href: "#cms-5", label: "ผู้ใช้หลังบ้าน", icon: "users" },
+                ],
+              },
+            ]}
+            user={{ name: "สมใจ ใจดี", roleLabel: "ผู้ดูแลระบบ" }}
+            onLogout={() => setLoading((v) => !v)}
+            logoutLoading={loading}
+          />
+          <div className="flex min-w-0 flex-1 flex-col bg-bg">
+            <CmsTopBar
+              breadcrumb={[{ label: "ใบสมัคร", href: "#cms" }, { label: "JH2570-000128" }]}
+              actions={
+                <>
+                  <div className="w-56">
+                    <Select
+                      aria-label="เลือกปีการศึกษา"
+                      iconLeft="calendar"
+                      options={[{ value: "2570", label: "ปีการศึกษา 2570" }, { value: "2569", label: "ปีการศึกษา 2569" }]}
+                      defaultValue="2570"
+                    />
+                  </div>
+                  <StatusBadge status="round-open" />
+                </>
+              }
+            />
+            <div className="flex flex-col gap-6 p-module">
+              <CmsPageHeading
+                title="ใบสมัคร"
+                description="ใบสมัครทั้งหมดของรอบปีการศึกษา 2570"
+                actions={<Button variant="secondary" iconLeft="download">Export Excel</Button>}
+              />
+            </div>
+          </div>
+        </div>
+      </Demo>
+    </Section>
+  );
+}
+
+
+type DemoRow = { id: string; no: string; name: string; grade: string; date: string; status: Status };
+
+const DEMO_ROWS: DemoRow[] = [
+  { id: "1", no: "JH2570-000128", name: "เด็กหญิง กานต์ธิดา ศรีสุข", grade: "ประถมศึกษาปีที่ 1", date: "4 ธ.ค. 2569 · 09:12", status: "slip-pending" },
+  { id: "2", no: "JH2570-000127", name: "เด็กชาย ธนกร วงศ์ไทย", grade: "อนุบาล 1", date: "4 ธ.ค. 2569 · 08:40", status: "slip-pending" },
+  { id: "3", no: "JH2570-000126", name: "เด็กหญิง พิมพ์ชนก แซ่ลี้", grade: "มัธยมศึกษาปีที่ 1", date: "3 ธ.ค. 2569 · 20:05", status: "slip-approved" },
+];
+
+const DEMO_COLUMNS: DataTableColumn<DemoRow>[] = [
+  { key: "no", header: "เลขที่ใบสมัคร", width: "w-42", variant: "link", href: () => "#cms-data", render: (r) => r.no },
+  { key: "name", header: "ชื่อนักเรียน", variant: "strong", render: (r) => r.name },
+  { key: "grade", header: "ระดับชั้น", render: (r) => r.grade },
+  { key: "date", header: "วันที่สมัคร", variant: "muted", render: (r) => r.date },
+  { key: "status", header: "สถานะ", render: (r) => <StatusBadge status={r.status} /> },
+  { key: "view", srHeader: "ดู", align: "end", render: (r) => <IconButton icon="eye" label={`ดูใบสมัคร ${r.no}`} href="#cms-data" /> },
+];
+
+function CmsDataSection() {
+  const toast = useToast();
+  const [page, setPage] = useState(1);
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("");
+  const [tableLoading, setTableLoading] = useState(false);
+  return (
+    <Section id="cms-data" title="CMS: StatCard · Card · DataTable · Pagination · FilterBar · DetailRow · Timeline · EmptyState · FileListItem · IconButton">
+      <Demo label="StatCard (ปกติ · loading)">
+        <div className="grid w-full grid-cols-2 gap-6 xl:grid-cols-4">
+          <StatCard label="ใบสมัครทั้งหมด" value={128} meta="+8 ใบใน 7 วันล่าสุด" />
+          <StatCard label="รอตรวจสลิป" value={12} meta="เก่าสุดรอ 2 วัน" />
+          <StatCard label="สลิปไม่ผ่าน" value={3} meta="รอผู้ปกครองแนบสลิปใหม่" />
+          <StatCard label="มอบตัวครบ" loading />
+        </div>
+      </Demo>
+      <Demo label="FilterBar (Input iconLeft + Select ที่มีตัวเลือก &quot;ทั้งหมด&quot;)">
+        <FilterBar
+          className="w-full"
+          search={{ value: q, onChange: setQ, placeholder: "ค้นหาชื่อ เลขที่ใบสมัคร หรือเลข 13 หลัก", label: "ค้นหาใบสมัคร" }}
+          filters={[
+            {
+              key: "status",
+              label: "สถานะ",
+              allLabel: "ทุกสถานะ",
+              options: (["submitted", "slip-pending", "slip-approved"] as const).map((s) => ({ value: s, label: STATUS_META[s].label })),
+              value: status,
+            },
+          ]}
+          onFilterChange={(_, value) => setStatus(value)}
+        />
+      </Demo>
+      <Demo label="Card + DataTable (คลิกแถว = onRowClick) + Pagination · ปุ่ม loading สลับโครงร่าง">
+        <div className="flex w-full flex-col gap-3">
+          <Button variant="secondary" onClick={() => setTableLoading((v) => !v)}>
+            สลับ loading
+          </Button>
+          <Card title="ใบสมัครล่าสุด" actions={<a href="#cms-data" className="text-label text-primary-text">ดูทั้งหมด</a>}>
+            <DataTable
+              caption="ตัวอย่างตารางใบสมัคร"
+              columns={DEMO_COLUMNS}
+              rows={DEMO_ROWS}
+              rowKey={(r) => r.id}
+              loading={tableLoading}
+              onRowClick={(r) => toast.show({ type: "success", message: `เปิด ${r.no}` })}
+            />
+            <Pagination className="border-t border-border" page={page} pageSize={20} total={128} onPageChange={setPage} />
+          </Card>
+        </div>
+      </Demo>
+      <Demo label="DataTable ไม่มีข้อมูล + EmptyState (ค้นหาไม่เจอ · ยังไม่มีข้อมูล)">
+        <div className="grid w-full gap-6 xl:grid-cols-2">
+          <Card>
+            <DataTable
+              columns={DEMO_COLUMNS}
+              rows={[]}
+              rowKey={(r) => r.id}
+              empty={<EmptyState icon="search" title="ไม่พบใบสมัคร" text="ลองเปลี่ยนคำค้นหาหรือตัวกรอง" action={{ label: "ล้างตัวกรอง", onClick: () => {} }} />}
+            />
+          </Card>
+          <Card>
+            <EmptyState title="ยังไม่มีใบสมัคร" text="เมื่อผู้ปกครองส่งใบสมัคร รายการจะแสดงที่นี่" />
+          </Card>
+        </div>
+      </Demo>
+      <Demo label="Card + DetailList/DetailRow (ค่าว่าง = —) · Card สถานะ + Timeline (done · current · rejected)">
+        <div className="flex w-full flex-col gap-6 xl:flex-row xl:items-start">
+          <Card title="ขั้นที่ 2 · ข้อมูลนักเรียน" className="flex-1">
+            <DetailList>
+              <DetailRow label="ชื่อ-นามสกุล" value="เด็กชาย สมชาย ใจดี" />
+              <DetailRow label="เลขประจำตัวประชาชน" value="1-1037-00123-45-6" />
+              <DetailRow label="โรคประจำตัว" value="" />
+            </DetailList>
+          </Card>
+          <Card title="สถานะ" actions={<StatusBadge status="slip-pending" />} className="xl:w-cms-aside">
+            <Timeline className="p-5">
+              <TimelineItem state="done" title="ส่งใบสมัครแล้ว" meta="3 ธ.ค. 2569 · 14:20 · ผู้ปกครอง" />
+              <TimelineItem state="done" title="แนบสลิปแล้ว" meta="3 ธ.ค. 2569 · 14:26 · ผู้ปกครอง" />
+              <TimelineItem state="current" title="รอตรวจสลิป" meta="รอเจ้าหน้าที่ตรวจ" />
+            </Timeline>
+            <Timeline className="border-t border-border p-5">
+              <TimelineItem state="done" title="แนบสลิปแล้ว" meta="3 ธ.ค. 2569 · 14:26 · ผู้ปกครอง" />
+              <TimelineItem state="rejected" title="สลิปไม่ผ่าน" meta="4 ธ.ค. 2569 · 10:02 · สมใจ ใจดี" note="ยอดเงินในสลิปไม่ตรงกับค่าสมัคร" />
+            </Timeline>
+          </Card>
+        </div>
+      </Demo>
+      <Demo label="FileListItem (ดู · ดาวน์โหลด) · IconButton">
+        <Card title="ไฟล์แนบ (2)" className="w-full">
+          <ul className="px-5 py-1">
+            <FileListItem name="สลิปโอนเงิน.jpg" meta="JPG · 820 KB · การชำระเงิน" url="/images/logo.png" downloadable />
+            <FileListItem name="สำเนาสูติบัตร.pdf" meta="PDF · 1.1 MB · ขั้นที่ 2" url="/mock/admission-2570.pdf" />
+          </ul>
+        </Card>
+        <IconButton icon="more" label="เพิ่มเติม" onClick={() => toast.show({ type: "success", message: "กดปุ่มไอคอน" })} />
+        <IconButton icon="trash" label="ลบ" disabled />
       </Demo>
     </Section>
   );

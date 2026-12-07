@@ -10,7 +10,7 @@ import {
   type AriaAttributes,
   type PointerEvent,
 } from "react";
-import { Button, ErrorText, Input } from "@/components/ui";
+import { Button, ErrorText, Icon, Input } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import type { SignatureValue } from "@/lib/validation/schemas";
 
@@ -28,6 +28,8 @@ export type SignatureFieldProps = Pick<
    * "typed" = พิมพ์ชื่อในช่องข้อความ เก็บเป็น { mode: "typed", text } (เผื่อใช้ในอนาคต)
    */
   mode?: "draw" | "typed";
+  /** กรอบวาดแบบเส้นประพร้อมไอคอนปากกา */
+  variant?: "default" | "dashed";
   /** ค่าลายมือชื่อ · null = ยังไม่ได้ลงชื่อ */
   value?: SignatureValue | null;
   /** ส่งค่าใหม่หลังวาดเสร็จแต่ละเส้น หรือ null เมื่อกด "ล้าง" / ลบข้อความจนว่าง */
@@ -49,6 +51,7 @@ export const SignatureField = forwardRef<HTMLElement, SignatureFieldProps>(
   function SignatureField(
     {
       mode = "draw",
+      variant = "default",
       value,
       onChange,
       onBlur,
@@ -194,12 +197,14 @@ export const SignatureField = forwardRef<HTMLElement, SignatureFieldProps>(
     }
 
     const empty = !value && !drawing;
+    const dashed = variant === "dashed";
 
     return (
       <div className={cx("flex flex-col gap-2", className)}>
         <div
           className={cx(
             "relative h-40 w-full overflow-hidden border bg-surface rounded-input",
+            dashed && "border-strong border-dashed",
             invalid ? "border-danger" : "border-border-field",
             disabled && "bg-surface-muted",
           )}
@@ -225,18 +230,29 @@ export const SignatureField = forwardRef<HTMLElement, SignatureFieldProps>(
             )}
           />
           {empty && (
-            <span className="pointer-events-none absolute inset-0 grid place-items-center text-secondary text-text-muted">
-              เซ็นชื่อในกรอบนี้
+            <span className={cx(
+              "pointer-events-none absolute inset-0 text-text-muted",
+              dashed ? "flex flex-col items-center justify-center gap-1.5 text-caption" : "grid place-items-center text-secondary",
+            )}>
+              {dashed && <Icon name="pen" size="lg" />}
+              <span>เซ็นชื่อในกรอบนี้</span>
             </span>
           )}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 bottom-8 border-b border-dashed border-border"
-          />
+          {!dashed && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-6 bottom-8 border-b border-dashed border-border"
+            />
+          )}
         </div>
         <div className="flex items-center justify-between gap-2">
           {errorId ? <ErrorText id={errorId}>{error}</ErrorText> : <span />}
-          <Button variant="ghost" iconLeft="x" onClick={clear} disabled={disabled || !value}>
+          <Button
+            variant={dashed ? "link" : "ghost"}
+            iconLeft={dashed ? undefined : "x"}
+            onClick={clear}
+            disabled={disabled || (!dashed && !value)}
+          >
             ล้าง
           </Button>
         </div>

@@ -71,6 +71,11 @@
   --font-weight-secondary: 400;
   --font-line-height-secondary: 1.55;
 
+  /* ตัวเลขใหญ่ใน StatCard ของ CMS */
+  --font-size-display: 32px;
+  --font-weight-display: 600;
+  --font-line-height-display: 1.25;
+
   --font-size-caption: 12px;
   --font-weight-caption: 400;
   --font-line-height-caption: 1.4;
@@ -111,6 +116,26 @@
   --size-draft-status-mobile: 18px;
   /* เส้นขอบเน้น: ปุ่ม secondary, Radio ที่เลือก */
   --size-border-strong: 1.5px;
+
+  /* CMS (desktop): Sidebar กว้าง 248 · TopBar สูง 64 · แถบตราใน Sidebar สูง 72 · การ์ดเข้าสู่ระบบกว้าง 440 */
+  --size-cms-sidebar: 248px;
+  --size-cms-topbar: 64px;
+  --size-cms-brand: 72px;
+  --size-cms-login-card: 440px;
+  /* รูปย่อผู้ใช้ (ตัวอักษรย่อในวงกลม) */
+  --size-avatar: 36px;
+  /* CMS หน้ารายละเอียด: คอลัมน์ขวา (การ์ดสถานะ/ไฟล์แนบ) 344 · ป้ายของ DetailRow 216 */
+  --size-cms-aside: 344px;
+  --size-detail-label: 216px;
+  /* CMS กราฟแท่งแนวนอน: ป้ายซ้าย 150 · ความหนาแท่ง 10 */
+  --size-bar-label: 150px;
+  --size-bar: 10px;
+  /* CMS ปุ่มเลขหน้าใน Pagination 36x36 */
+  --size-page-button: 36px;
+  /* CMS ภาพสลิป 280 (อัตราส่วน 2:3 = 280x420) · กรอบลายมือชื่อสูง 140 */
+  --size-slip-preview: 280px;
+  --size-slip-preview-ratio: 2 / 3;
+  --size-signature-preview: 140px;
 
   /* ไอคอน (Icon size="sm" | "md" | "lg") */
   --size-icon-sm: 16px;

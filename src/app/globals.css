@@ -61,6 +61,9 @@
   --text-secondary: var(--font-size-secondary);
   --text-secondary--line-height: var(--font-line-height-secondary);
   --text-secondary--font-weight: var(--font-weight-secondary);
+  --text-display: var(--font-size-display);
+  --text-display--line-height: var(--font-line-height-display);
+  --text-display--font-weight: var(--font-weight-display);
   --text-caption: var(--font-size-caption);
   --text-caption--line-height: var(--font-line-height-caption);
   --text-caption--font-weight: var(--font-weight-caption);
@@ -78,6 +81,18 @@
   --spacing-switch-h: var(--size-switch-height);
   --spacing-gutter: var(--size-grid-gutter);
   --spacing-draft-status: var(--size-draft-status-mobile);
+  --spacing-cms-sidebar: var(--size-cms-sidebar);
+  --spacing-cms-topbar: var(--size-cms-topbar);
+  --spacing-cms-brand: var(--size-cms-brand);
+  --spacing-cms-login-card: var(--size-cms-login-card);
+  --spacing-avatar: var(--size-avatar);
+  --spacing-cms-aside: var(--size-cms-aside);
+  --spacing-detail-label: var(--size-detail-label);
+  --spacing-bar-label: var(--size-bar-label);
+  --spacing-bar: var(--size-bar);
+  --spacing-page-button: var(--size-page-button);
+  --spacing-slip-preview: var(--size-slip-preview);
+  --spacing-signature-preview: var(--size-signature-preview);
   --spacing-page-mobile: var(--size-page-margin-mobile);
   --spacing-module: var(--size-module-padding);
   --spacing-module-mobile: var(--size-module-padding-mobile);
@@ -91,6 +106,7 @@
   --spacing-icon-lg: var(--size-icon-lg);
   --container-content: var(--size-content-max);
   --aspect-photo-1in: var(--size-photo-1in-ratio);
+  --aspect-slip: var(--size-slip-preview-ratio);
 
   --radius-*: initial;
   --radius-button: var(--radius-button);

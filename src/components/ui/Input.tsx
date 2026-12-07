@@ -19,6 +19,7 @@ import {
   type MaskType,
 } from "@/lib/mask";
 import { HelperText } from "./HelperText";
+import { Icon, type IconName } from "./Icon";
 import { controlClass, readOnlyClass } from "./styles";
 
 export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
@@ -30,6 +31,8 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   mask?: MaskType;
   /** ข้อความแนะนำสั้น ๆ ใต้ช่อง ผูก aria-describedby ให้อัตโนมัติ */
   hint?: ReactNode;
+  /** ไอคอนในช่องด้านซ้าย เช่น "search" ในช่องค้นหาของ CMS */
+  iconLeft?: IconName;
 };
 
 /**
@@ -41,6 +44,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     mask,
     hint,
+    iconLeft,
     className,
     id,
     type = "text",
@@ -116,14 +120,26 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       onChange={handleChange}
       onKeyDown={handleKeyDown}
       aria-describedby={ariaDescribedBy}
-      className={cx(controlClass, readOnlyClass, className)}
+      className={cx(controlClass, readOnlyClass, iconLeft && "ps-10", className)}
     />
   );
 
-  if (!hint) return input;
+  const control = iconLeft ? (
+    <div className="relative">
+      <Icon
+        name={iconLeft}
+        className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-muted"
+      />
+      {input}
+    </div>
+  ) : (
+    input
+  );
+
+  if (!hint) return control;
   return (
     <div className="flex flex-col gap-1">
-      {input}
+      {control}
       <HelperText id={hintId}>{hint}</HelperText>
     </div>
   );

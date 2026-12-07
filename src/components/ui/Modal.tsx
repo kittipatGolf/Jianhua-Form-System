@@ -29,6 +29,8 @@ export type ModalProps = Omit<
   footer?: ReactNode;
   /** ความกว้างสูงสุด (ตั้งต้น "md") */
   size?: "sm" | "md" | "lg";
+  /** แบ่งหัวและท้ายด้วยเส้นคั่น เช่น โมดัลตรวจรายการ */
+  layout?: "stacked" | "divided";
   /** ซ่อนปุ่ม X มุมขวาบน */
   hideCloseButton?: boolean;
   /** ไม่ปิดเมื่อคลิกพื้นหลัง (เช่น ระหว่างบันทึก) */
@@ -49,6 +51,7 @@ export function Modal({
   children,
   footer,
   size = "md",
+  layout = "stacked",
   hideCloseButton = false,
   disableBackdropClose = false,
   className,
@@ -56,6 +59,7 @@ export function Modal({
 }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const divided = layout === "divided";
 
   // ปิด dialog ตอน cleanup ด้วย: Next (cacheComponents) ซ่อนหน้าเก่าด้วย <Activity> แทนการ unmount
   // ถ้า dialog ยังเปิดแบบ modal ค้างอยู่ หน้าใหม่ทั้งหน้าจะถูกทำให้ inert (กดอะไรไม่ได้)
@@ -101,8 +105,11 @@ export function Modal({
         className,
       )}
     >
-      <div className="flex flex-col gap-4 p-module-mobile md:p-module">
-        <div className="flex items-start justify-between gap-4">
+      <div className={cx("flex flex-col", !divided && "gap-4 p-module-mobile md:p-module")}>
+        <div className={cx(
+          "flex justify-between gap-4",
+          divided ? "min-h-17 items-center border-b border-border px-page-mobile py-4 md:px-6" : "items-start",
+        )}>
           <div className="flex min-w-0 flex-col items-start gap-4">
             {eyebrow}
             <h2 id={titleId} className="text-h3">
@@ -114,15 +121,21 @@ export function Modal({
               type="button"
               onClick={onClose}
               aria-label="ปิด"
-              className="focus-ring -me-3 -mt-2 inline-flex size-touch shrink-0 items-center justify-center rounded-button text-text-muted hover:bg-surface-muted hover:text-text"
+              className={cx(
+                "focus-ring inline-flex shrink-0 items-center justify-center rounded-button text-text-muted hover:bg-surface-muted hover:text-text",
+                divided ? "-me-2 size-page-button" : "-me-3 -mt-2 size-touch",
+              )}
             >
               <Icon name="x" />
             </button>
           )}
         </div>
-        {children && <div className="text-body">{children}</div>}
+        {children && <div className={cx("text-body", divided && "p-module-mobile md:p-6")}>{children}</div>}
         {footer && (
-          <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <div className={cx(
+            "flex flex-wrap justify-end gap-3",
+            divided ? "border-t border-border px-page-mobile py-4 md:px-6" : "pt-2",
+          )}>
             {footer}
           </div>
         )}

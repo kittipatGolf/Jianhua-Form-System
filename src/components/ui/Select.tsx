@@ -13,7 +13,7 @@ import {
 } from "react";
 import { cx } from "@/lib/cx";
 import { ErrorText } from "./HelperText";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 import { controlClass } from "./styles";
 
 export type SelectOption = { value: string; label: string; disabled?: boolean };
@@ -40,6 +40,8 @@ export type SelectProps = Omit<
   error?: boolean | string;
   /** ชื่อฟิลด์สำหรับส่งฟอร์มแบบ native (สร้าง input hidden ให้) */
   name?: string;
+  /** ไอคอนหน้าข้อความ เช่น "calendar" ในตัวเลือกปีการศึกษาของ CMS */
+  iconLeft?: IconName;
 };
 
 /**
@@ -58,6 +60,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
     searchable = false,
     error,
     name,
+    iconLeft,
     id,
     disabled,
     className,
@@ -255,8 +258,11 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           className,
         )}
       >
-        <span className={cx("truncate", !selected && "text-text-muted")}>
-          {selected ? selected.label : placeholder}
+        <span className="flex min-w-0 items-center gap-2">
+          {iconLeft && <Icon name={iconLeft} className="shrink-0 text-text" />}
+          <span className={cx("truncate", !selected && "text-text-muted")}>
+            {selected ? selected.label : placeholder}
+          </span>
         </span>
         <Icon
           name="chevron-down"
