@@ -57,11 +57,17 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
+  // ปิด dialog ตอน cleanup ด้วย: Next (cacheComponents) ซ่อนหน้าเก่าด้วย <Activity> แทนการ unmount
+  // ถ้า dialog ยังเปิดแบบ modal ค้างอยู่ หน้าใหม่ทั้งหน้าจะถูกทำให้ inert (กดอะไรไม่ได้)
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+    if (!open) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    if (!dialog.open) dialog.showModal();
+    return () => dialog.close();
   }, [open]);
 
   useEffect(() => {
