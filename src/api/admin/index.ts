@@ -10,6 +10,7 @@ export { completeHandover, listHandoverQueue } from "./handover.local";
 export {
   createAdminFormVersion, createAdminRound, getAdminForm, getAdminRound, listAdminRounds, saveAdminForm, saveAdminRound,
 } from "./rounds.local";
+export { listAdminInvitations, saveAdminInvitation } from "./users.local";
 
 const impl = USE_MOCK ? mock : http;
 

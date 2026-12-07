@@ -70,4 +70,6 @@ export const messages = {
   formCoreLocked: "ช่องหลักแก้ได้เฉพาะชื่อช่องและข้อความช่วย",
   formDraftChanged: "ฉบับร่างมีการเปลี่ยนแปลง กรุณาเปิดหน้าใหม่",
   formRuleCycle: "เงื่อนไขอ้างอิงกันวนกลับ กรุณาเลือกช่องอื่น",
+  userEmailDuplicate: "มีอีเมลนี้อยู่ในรายการผู้ใช้แล้ว",
+  usersInviteUnavailable: "ยังไม่เปิดใช้งานการจัดการคำเชิญสำหรับบัญชีนี้",
 } as const;

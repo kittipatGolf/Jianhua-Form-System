@@ -331,6 +331,24 @@ export const content = {
       newVersion: "สร้างเวอร์ชันใหม่",
       previewHint: "ตัวอย่างโครงสร้างฟอร์มของเวอร์ชันนี้",
     },
+    users: {
+      add: "เพิ่มผู้ใช้",
+      name: "ชื่อ–นามสกุล",
+      email: "อีเมล",
+      role: "บทบาท",
+      status: "สถานะ",
+      lastSeen: "เข้าใช้ล่าสุด",
+      admin: "ผู้ดูแลระบบ",
+      staff: "เจ้าหน้าที่",
+      permissions: "สิทธิ์ของแต่ละบทบาท",
+      adminHint: "ใช้ได้ทุกเมนู รวมถึงตั้งค่ารอบ ฟอร์ม เนื้อหาหน้าแรก และผู้ใช้",
+      staffHint: "ดูใบสมัคร ตรวจสลิป และรับมอบตัว ไม่เห็นเมนูตั้งค่า",
+      localInviteHint: "บันทึกรายชื่อในเบราว์เซอร์นี้ การส่งลิงก์ตั้งรหัสผ่านต้องเชื่อมระบบหลังบ้าน",
+      pending: "รอเชิญ",
+      active: "ใช้งานอยู่",
+      localSaved: "บันทึกรายชื่อผู้ใช้แล้ว",
+      total: (n: number, active: number) => `${n} คน · ใช้งานอยู่ ${active} คน`,
+    },
     /** A02 ภาพรวม */
     dashboard: {
       description: (year: number, open?: string, close?: string) =>

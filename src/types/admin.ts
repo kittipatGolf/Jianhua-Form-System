@@ -12,6 +12,14 @@ export type AdminUser = {
   role: AdminRole;
 };
 
+/** คำเชิญที่บันทึกใน CMS ก่อนเชื่อมบริการส่งอีเมลและจัดการบัญชี */
+export type AdminInvitation = {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole | "staff";
+};
+
 /** ตัวเลขบนเมนู Sidebar */
 export type AdminCounts = {
   /** สลิปรอตรวจ (slip-pending) */
