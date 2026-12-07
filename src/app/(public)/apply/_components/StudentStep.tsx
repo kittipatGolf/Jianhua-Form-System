@@ -11,10 +11,10 @@ import {
   SectionCard,
   UploadController,
 } from "@/components/form";
-import { HAS_ID_CARD_LABELS, NAME_CHANGE_LABELS } from "../_lib/options";
+import { HAS_ID_CARD_LABELS, NAME_CHANGE_LABELS } from "@/app/_components/application/options";
 import { useApply } from "./ApplyProvider";
 import { OriginRow } from "./OriginRow";
-import { useFormOptions } from "./useFormOptions";
+import { useFormOptions } from "@/app/_components/application/useFormOptions";
 
 /** ISO "YYYY-MM-DD" → Date เวลาเที่ยงคืนตามเวลาเครื่อง (new Date(iso) จะได้เวลา UTC) */
 const localDate = (iso: string) => (iso ? new Date(`${iso}T00:00:00`) : undefined);

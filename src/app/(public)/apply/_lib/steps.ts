@@ -9,6 +9,7 @@ import type { ApplyStepSlug, GradeLevel } from "@/types/application";
 import { messages } from "../../../../lib/validation/messages.ts";
 import { familySection } from "./schema/family.ts";
 import { studentSection } from "./schema/student.ts";
+import { stepLabel } from "../../../_components/application/steps.ts";
 
 /** ตัวเลือกบังคับ ("" = ยังไม่เลือก) เหมือน requiredSelect() ใน @/lib/validation/schemas */
 const requiredSelect = () => z.string().min(1, messages.requiredSelect);
@@ -57,28 +58,28 @@ export type ApplyStep = {
 export const APPLY_STEPS: readonly ApplyStep[] = [
   {
     slug: "general",
-    label: "ข้อมูลทั่วไป",
+    label: stepLabel("general"),
     screen: "S03",
     schema: z.object({ general: generalSection() }),
     sections: [],
   },
   {
     slug: "student",
-    label: "ข้อมูลนักเรียน",
+    label: stepLabel("student"),
     screen: "S04",
     schema: z.object({ student: studentSection() }),
     sections: [],
   },
   {
     slug: "family",
-    label: "ข้อมูลบิดา มารดา และผู้ปกครอง",
+    label: stepLabel("family"),
     screen: "S05",
     schema: z.object({ family: familySection() }),
     sections: [],
   },
   {
     slug: "other",
-    label: "ข้อมูลอื่นๆ",
+    label: stepLabel("other"),
     screen: "S09",
     schema: z.object({ other: otherSection() }),
     sections: [],

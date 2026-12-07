@@ -5,7 +5,7 @@ import type { ApplicationForm } from "@/types/application";
 import type { Option } from "@/types/content";
 import { FormRow, SelectWithOther } from "@/components/form";
 import { useApply } from "./ApplyProvider";
-import { useFormOptions } from "./useFormOptions";
+import { useFormOptions } from "@/app/_components/application/useFormOptions";
 
 type OriginKey = "ethnicity" | "nationality" | "religion";
 

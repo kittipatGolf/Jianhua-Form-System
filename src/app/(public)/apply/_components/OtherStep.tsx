@@ -4,7 +4,7 @@ import { Controller, useFormState } from "react-hook-form";
 import { content } from "@/lib/content";
 import { Alert, RadioGroup } from "@/components/ui";
 import { FormRow } from "@/components/form";
-import { STUDENT_TYPE_OPTIONS, TUITION_OPTIONS } from "../_lib/options";
+import { STUDENT_TYPE_OPTIONS, TUITION_OPTIONS } from "@/app/_components/application/options";
 import { useApply } from "./ApplyProvider";
 
 const { reviewAlert } = content.apply;

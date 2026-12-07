@@ -8,7 +8,7 @@ import { Input, Select } from "@/components/ui";
 import { FormRow } from "@/components/form";
 import { levelHasGrades } from "../_lib/steps";
 import { useApply } from "./ApplyProvider";
-import { useFormOptions } from "./useFormOptions";
+import { useFormOptions } from "@/app/_components/application/useFormOptions";
 
 /** S03 ขั้นที่ 1 ข้อมูลทั่วไป (Figma 68:729): วันที่สมัคร (ระบบใส่ให้) · ระดับชั้น → ชั้น */
 export function GeneralStep() {

@@ -4,5 +4,5 @@ import { updateApplication } from "./applications";
 
 export async function submitSlip(applicationId: string, slip: FileRef): Promise<void> {
   await delay();
-  updateApplication(applicationId, (a) => ({ ...a, slip, status: "slip-pending" }));
+  updateApplication(applicationId, (a) => ({ ...a, slip, slipAt: new Date().toISOString(), status: "slip-pending" }));
 }

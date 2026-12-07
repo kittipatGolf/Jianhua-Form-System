@@ -14,7 +14,7 @@ import {
 import { isDeceased } from "../_lib/schema/family";
 import { useApply } from "./ApplyProvider";
 import { OriginRow } from "./OriginRow";
-import { useFormOptions } from "./useFormOptions";
+import { useFormOptions } from "@/app/_components/application/useFormOptions";
 
 const TITLE = { father: "ข้อมูลบิดา", mother: "ข้อมูลมารดา" } as const;
 

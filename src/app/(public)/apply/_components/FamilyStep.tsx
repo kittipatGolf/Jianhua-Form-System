@@ -5,7 +5,7 @@ import { Input, Select } from "@/components/ui";
 import { FormRow, NameGroup, RadioWithOther, SectionCard } from "@/components/form";
 import { useApply } from "./ApplyProvider";
 import { PersonSection } from "./PersonSection";
-import { useFormOptions } from "./useFormOptions";
+import { useFormOptions } from "@/app/_components/application/useFormOptions";
 
 /** S05 ขั้นที่ 3 ข้อมูลบิดา มารดา และผู้ปกครอง (Figma 137:6314) */
 export function FamilyStep() {

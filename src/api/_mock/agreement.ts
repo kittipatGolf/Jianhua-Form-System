@@ -4,5 +4,5 @@ import { updateApplication } from "./applications";
 
 export async function submitAgreement(applicationId: string, agreement: Agreement): Promise<void> {
   await delay();
-  updateApplication(applicationId, (a) => ({ ...a, agreement }));
+  updateApplication(applicationId, (a) => ({ ...a, agreement, agreementAt: new Date().toISOString() }));
 }

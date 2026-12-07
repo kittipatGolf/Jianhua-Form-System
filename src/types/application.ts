@@ -209,6 +209,17 @@ export type Agreement = {
   date: string;
 };
 
+/** ผลตรวจสลิป */
+export type SlipReview = {
+  result: "approved" | "rejected";
+  /** ISO datetime */
+  at: string;
+  /** ชื่อเจ้าหน้าที่ */
+  by: string;
+  /** เหตุผลที่ไม่ผ่าน */
+  reason?: string;
+};
+
 export type Application = {
   id: string;
   /** เลขใบสมัคร เช่น "JH2570-000123" */
@@ -218,5 +229,13 @@ export type Application = {
   createdAt: string;
   form: ApplicationPayload;
   slip?: FileRef;
+  /** เวลาที่แนบสลิป (ISO datetime) */
+  slipAt?: string;
+  /** ผลตรวจสลิปของเจ้าหน้าที่ (มีเมื่อสถานะเป็น slip-approved / slip-rejected / handover-done) */
+  slipReview?: SlipReview;
   agreement?: Agreement;
+  /** เวลาที่ผู้ปกครองลงชื่อมอบตัว (ISO datetime) */
+  agreementAt?: string;
+  /** เจ้าหน้าที่รับมอบตัวแล้ว (สถานะ handover-done) */
+  handover?: { at: string; by: string };
 };
