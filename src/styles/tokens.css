@@ -103,8 +103,12 @@
   /* ระยะขอบในของ Module (การ์ด/กล่องเนื้อหา) */
   --size-module-padding: 32px;
   --size-module-padding-mobile: 16px;
-  /* ความสูงของ FooterActionBar ที่ติดล่างจอบนมือถือ (เว้นที่ท้ายหน้าไว้ไม่ให้บังเนื้อหา) */
-  --size-action-bar-mobile: 96px;
+  /* ความสูงของ FooterActionBar ที่ติดล่างจอบนมือถือ (เว้นที่ท้ายหน้าเท่านี้ ไม่ให้บังช่องสุดท้าย)
+     มีแถวสถานะร่าง 95 · ไม่มี 69 (เส้นบน 1 + ขอบ 12 + ปุ่ม 44 + ขอบ 12) · ไม่รวม safe-area ของ iPhone */
+  --size-action-bar-mobile: 95px;
+  --size-action-bar-mobile-compact: 69px;
+  /* แถวสถานะร่างใน FooterActionBar บนมือถือ (95 - 69 - ช่องไฟ 8) */
+  --size-draft-status-mobile: 18px;
   /* เส้นขอบเน้น: ปุ่ม secondary, Radio ที่เลือก */
   --size-border-strong: 1.5px;
 

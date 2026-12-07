@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Kanit } from "next/font/google";
 import { ToastProvider } from "@/components/ui";
 import { content } from "@/lib/content";
@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   title: `ระบบรับสมัครนักเรียน ${content.school.nameTh}`,
   description: `รับสมัครนักเรียน ปีการศึกษา ${content.admission.academicYearBE}`,
 };
+
+// viewport-fit=cover: ให้ env(safe-area-inset-*) มีค่าบน iPhone (FooterActionBar เว้นที่เหนือแถบ home)
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
