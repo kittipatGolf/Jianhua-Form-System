@@ -87,13 +87,8 @@ export function HomeActions() {
             </Button>
           }
         >
-          {/* desktop แสดง PDF ในหน้า · มือถือเปิดไฟล์ในแท็บใหม่ (iframe PDF บนมือถือใช้งานยาก) */}
-          <iframe src={pdfUrl} title={home.detailsTitle} className="hidden h-90 w-full border-0 bg-surface-muted md:block" />
-          <div className="md:hidden">
-            <Button href={pdfUrl} target="_blank" rel="noopener noreferrer" variant="primary" size="lg" iconLeft="file" fullWidth>
-              {home.openPdf}
-            </Button>
-          </div>
+          {/* ตัวอย่าง PDF ในกล่อง ทั้ง desktop และมือถือ (Figma S01b) */}
+          <iframe src={pdfUrl} title={home.detailsTitle} className="block h-90 w-full border-0 bg-surface-muted" />
         </Modal>
       )}
     </div>

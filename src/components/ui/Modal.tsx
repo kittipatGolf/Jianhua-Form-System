@@ -25,7 +25,7 @@ export type ModalProps = Omit<
   eyebrow?: ReactNode;
   /** เนื้อหา */
   children?: ReactNode;
-  /** ส่วนท้าย มักเป็นปุ่ม (บนมือถือเรียงแนวตั้ง ปุ่มแรกอยู่ล่างสุด) */
+  /** ส่วนท้าย มักเป็นปุ่ม (เรียงแนวนอนชิดขวา · ไม่พอที่ขึ้นบรรทัดใหม่ · ปุ่ม fullWidth เต็มแถว) */
   footer?: ReactNode;
   /** ความกว้างสูงสุด (ตั้งต้น "md") */
   size?: "sm" | "md" | "lg";
@@ -122,7 +122,7 @@ export function Modal({
         </div>
         {children && <div className="text-body">{children}</div>}
         {footer && (
-          <div className="flex flex-col-reverse gap-3 pt-2 md:flex-row md:justify-end">
+          <div className="flex flex-wrap justify-end gap-3 pt-2">
             {footer}
           </div>
         )}

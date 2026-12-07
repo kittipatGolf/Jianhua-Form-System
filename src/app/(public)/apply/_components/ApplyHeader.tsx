@@ -24,6 +24,12 @@ export function ApplyStepper({ current }: { current: number }) {
     href: i < current ? stepHref(step.slug) : undefined,
   }));
   return (
-    <Stepper steps={steps} current={current} idleLabel={content.apply.stepperIdle} aria-label="ขั้นตอนการสมัคร" />
+    <Stepper
+      steps={steps}
+      current={current}
+      idleLabel={content.apply.stepperIdle}
+      completeLabel={content.apply.stepperComplete}
+      aria-label="ขั้นตอนการสมัคร"
+    />
   );
 }
