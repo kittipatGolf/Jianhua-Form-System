@@ -7,6 +7,7 @@ export type ApiErrorCode =
   | "NETWORK"
   | "SERVER"
   | "NOT_FOUND"
+  | "UNAUTHORIZED"
   | "VALIDATION"
   | "ROUND_CLOSED"
   | "STORAGE"

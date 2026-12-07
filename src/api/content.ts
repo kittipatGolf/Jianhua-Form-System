@@ -9,3 +9,5 @@ const impl = USE_MOCK ? mock : http;
 export const getHomeContent = () => impl.getHomeContent();
 /** รอบรับสมัครปีปัจจุบัน (ตาม content.admission.academicYearBE) */
 export const getCurrentRound = () => impl.getCurrentRound();
+/** รอบรับสมัครทุกปี (ใหม่ → เก่า) ใช้กับตัวเลือกปีการศึกษาของหลังบ้าน */
+export const getRounds = () => impl.getRounds();

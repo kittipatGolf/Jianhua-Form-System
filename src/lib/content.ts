@@ -141,6 +141,156 @@ export const content = {
     /** ปุ่มบันทึกของทุกหน้าในฟอร์ม */
     save: "บันทึกข้อมูล",
   },
+  /** หลังบ้าน (CMS) */
+  cms: {
+    /** บรรทัดใต้ตราใน Sidebar และชื่อแท็บ */
+    caption: "ระบบรับสมัคร · หลังบ้าน",
+    login: {
+      title: "เข้าสู่ระบบหลังบ้าน",
+      description: "สำหรับเจ้าหน้าที่ระบบรับสมัครนักเรียน",
+      email: "อีเมล",
+      password: "รหัสผ่าน",
+      submit: "เข้าสู่ระบบ",
+      forgot: "ลืมรหัสผ่าน ติดต่อผู้ดูแลระบบของโรงเรียน",
+      /** บัญชีทดสอบ (แสดงเฉพาะโหมด mock) */
+      demoTitle: "บัญชีทดสอบ (โหมด mock)",
+      demoHint: "กดปุ่มเพื่อเข้าสู่ระบบด้วยบัญชีนั้นได้ทันที",
+      demoPassword: "รหัสผ่าน",
+    },
+    logout: "ออกจากระบบ",
+    navGroups: { routine: "งานประจำ", settings: "ตั้งค่าระบบ" },
+    /** ป้ายในตัวเลือกปีการศึกษาของ TopBar */
+    yearOption: (year: number) => `ปีการศึกษา ${year}`,
+    yearSelectLabel: "เลือกปีการศึกษา",
+    /** หัวเรื่องและคำอธิบายของแต่ละหน้า (title ใช้เป็นชื่อเมนูและ breadcrumb ด้วย) */
+    pages: {
+      home: { title: "ภาพรวม", description: `รอบปีการศึกษา ${YEAR}` },
+      applications: { title: "ใบสมัคร", description: `ใบสมัครทั้งหมดของรอบปีการศึกษา ${YEAR}` },
+      slips: { title: "ตรวจสลิป", description: "ตรวจสลิปการโอนค่าสมัคร", countLabel: "รอตรวจ" },
+      handover: { title: "รับมอบตัว", description: "ใบสมัครที่สลิปผ่านแล้ว รอเจ้าหน้าที่ลงชื่อรับมอบตัว", countLabel: "รอรับมอบตัว" },
+      rounds: { title: "รอบรับสมัคร", description: "ตั้งค่าปีการศึกษา ช่วงวันรับสมัคร และไฟล์ประกาศ" },
+      form: { title: "ฟอร์มสมัคร", description: "ตั้งค่าช่องและตัวเลือกในฟอร์มสมัคร" },
+      content: { title: "เนื้อหาหน้าแรก", description: "แก้ไขข้อความและรูปภาพบนหน้าแรก" },
+      users: { title: "ผู้ใช้หลังบ้าน", description: "จัดการบัญชีและสิทธิ์ของเจ้าหน้าที่" },
+    },
+    /** A02 ภาพรวม */
+    dashboard: {
+      description: (year: number, open?: string, close?: string) =>
+        open && close ? `รอบปีการศึกษา ${year} · เปิดรับสมัคร ${open} – ${close}` : `รอบปีการศึกษา ${year}`,
+      total: { label: "ใบสมัครทั้งหมด", meta: (n: number) => `+${n} ใบใน 7 วันล่าสุด` },
+      slipPending: {
+        label: "รอตรวจสลิป",
+        meta: (days: number) => (days < 1 ? "เก่าสุดรอไม่ถึง 1 วัน" : `เก่าสุดรอ ${days} วัน`),
+        none: "ไม่มีสลิปค้างตรวจ",
+      },
+      slipRejected: { label: "สลิปไม่ผ่าน", meta: "รอผู้ปกครองแนบสลิปใหม่" },
+      handoverDone: { label: "มอบตัวครบ", meta: (pct: number) => `${pct}% ของใบสมัครทั้งหมด` },
+      tasks: {
+        title: "งานที่ต้องทำ",
+        slip: {
+          title: (n: number) => `สลิปรอตรวจ ${n} ใบ`,
+          /** วันที่ของสลิปที่รอนานที่สุด */
+          caption: (date: string) => `เก่าสุดส่งมาเมื่อ ${date}`,
+          none: "ไม่มีสลิปค้างตรวจ",
+          action: "ไปตรวจสลิป",
+        },
+        handover: {
+          title: (n: number) => `รอรับมอบตัว ${n} ใบ`,
+          caption: "สลิปผ่านแล้ว รอเจ้าหน้าที่ลงชื่อรับมอบตัว",
+          action: "ไปรับมอบตัว",
+        },
+        rejected: {
+          title: (n: number) => `สลิปไม่ผ่าน ${n} ใบ`,
+          caption: "รอผู้ปกครองแนบสลิปใหม่ · ติดต่อทางโทรศัพท์",
+          action: "ดูรายการ",
+        },
+      },
+      byGrade: { title: "ใบสมัครตามระดับชั้น", empty: "ยังไม่มีใบสมัคร", unit: "ใบ" },
+      recent: { title: "ใบสมัครล่าสุด", viewAll: "ดูทั้งหมด", empty: "ยังไม่มีใบสมัคร" },
+    },
+    /** A03 รายการใบสมัคร · A04 รายละเอียดใบสมัคร */
+    applications: {
+      description: (year: number, total?: number) =>
+        total === undefined ? `ใบสมัครทั้งหมดของรอบปีการศึกษา ${year}` : `ใบสมัครทั้งหมดของรอบปีการศึกษา ${year} · ${total} ใบ`,
+      export: "Export Excel",
+      exportFileName: (year: number) => `ใบสมัคร-${year}.csv`,
+      searchLabel: "ค้นหาใบสมัคร",
+      searchPlaceholder: "ค้นหาชื่อ เลขที่ใบสมัคร หรือเลข 13 หลัก",
+      allLevels: "ทุกระดับชั้น",
+      allStatuses: "ทุกสถานะ",
+      allDates: "ทุกช่วงวันที่",
+      levelLabel: "ระดับชั้น",
+      statusLabel: "สถานะ",
+      dateLabel: "วันที่สมัคร",
+      dateOptions: { today: "วันนี้", "7d": "7 วันล่าสุด", "30d": "30 วันล่าสุด" },
+      columns: {
+        no: "เลขที่ใบสมัคร",
+        name: "ชื่อนักเรียน",
+        grade: "ระดับชั้น",
+        date: "วันที่สมัคร",
+        status: "สถานะ",
+        idCard: "เลขประจำตัวประชาชน",
+      },
+      view: (no: string) => `ดูใบสมัคร ${no}`,
+      empty: { title: "ไม่พบใบสมัคร", text: "ลองเปลี่ยนคำค้นหาหรือตัวกรอง", action: "ล้างตัวกรอง" },
+      emptyYear: { title: "ยังไม่มีใบสมัคร", text: "เมื่อผู้ปกครองส่งใบสมัคร รายการจะแสดงที่นี่" },
+      detail: {
+        appliedAt: (at: string) => `สมัครเมื่อ ${at}`,
+        downloadPdf: "ดาวน์โหลด PDF",
+        reviewSlip: "ตรวจสลิป",
+        tabsLabel: "ส่วนของใบสมัคร",
+        tabs: { info: "ข้อมูลใบสมัคร", payment: "การชำระเงิน", handover: "มอบตัว", files: (n: number) => `ไฟล์แนบ (${n})` },
+        status: "สถานะ",
+        files: "ไฟล์แนบ",
+        timeline: {
+          submitted: "ส่งใบสมัครแล้ว",
+          byGuardian: "ผู้ปกครอง",
+          waitingSlip: "รอแนบสลิป",
+          waitingSlipNote: "รอผู้ปกครองโอนค่าสมัครและแนบสลิป",
+          slipAttached: "แนบสลิปแล้ว",
+          slipPending: "รอตรวจสลิป",
+          slipPendingNote: "รอเจ้าหน้าที่ตรวจ",
+          slipApproved: "สลิปผ่าน",
+          slipRejected: "สลิปไม่ผ่าน",
+          handoverPending: "รอรับมอบตัว",
+          handoverPendingNote: "รอเจ้าหน้าที่ลงชื่อรับมอบตัว",
+          handoverDone: "มอบตัวครบ",
+        },
+        payment: {
+          title: "การชำระเงิน",
+          amount: "ยอดที่ต้องชำระ",
+          account: "บัญชีปลายทาง",
+          slipAt: "แนบสลิปเมื่อ",
+          result: "ผลตรวจสลิป",
+          resultPending: "รอเจ้าหน้าที่ตรวจ",
+          resultApproved: "ผ่าน",
+          resultRejected: "ไม่ผ่าน",
+          slipCard: "สลิปโอนเงิน",
+          slipHint: "ภาพสลิป · คลิกเพื่อขยาย",
+          noSlip: "ผู้ปกครองยังไม่แนบสลิป",
+        },
+        handover: {
+          title: "มอบตัว",
+          callout: "รับมอบตัวได้หลังสลิปผ่าน",
+          guardian: "ผู้ปกครองที่มอบตัว",
+          signedAt: "ลงชื่อเมื่อ",
+          receiver: "ผู้รับมอบตัว",
+          notReceived: "ยังไม่รับมอบตัว",
+          signature: "ลายมือชื่อผู้ปกครอง",
+          signatureAlt: (name: string) => `ลายมือชื่อของ ${name}`,
+          noSignature: "ผู้ปกครองยังไม่ได้ลงชื่อ",
+        },
+        filesTab: { title: (n: number) => `ไฟล์แนบ (${n})`, empty: "ไม่มีไฟล์แนบ", view: "ดูไฟล์", download: "ดาวน์โหลด" },
+        notFound: {
+          title: "ไม่พบใบสมัคร",
+          text: "ใบสมัครนี้อาจถูกลบ หรือลิงก์ไม่ถูกต้อง",
+          action: "กลับไปหน้าใบสมัคร",
+        },
+      },
+    },
+    /** หน้าที่ไม่มีใน CMS */
+    notFound: { title: "ไม่พบหน้านี้", text: "ลิงก์อาจไม่ถูกต้อง หรือหน้านี้ถูกย้ายไปแล้ว", action: "กลับหน้าภาพรวม" },
+  },
 } as const;
 
 export type Content = typeof content;

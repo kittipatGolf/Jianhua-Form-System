@@ -18,9 +18,15 @@ function baseUrl(): string {
 
 export async function request<T>(
   path: string,
-  init: { method?: "GET" | "POST" | "PUT" | "DELETE"; json?: unknown; formData?: FormData } = {},
+  init: {
+    method?: "GET" | "POST" | "PUT" | "DELETE";
+    json?: unknown;
+    formData?: FormData;
+    /** token ของผู้ใช้หลังบ้าน (ฝั่ง server ส่งแทนผู้ใช้เป็น Authorization: Bearer) */
+    token?: string;
+  } = {},
 ): Promise<T> {
-  const { method = "GET", json, formData } = init;
+  const { method = "GET", json, formData, token } = init;
   let res: Response;
   try {
     res = await fetch(`${baseUrl()}${path}`, {
@@ -28,6 +34,7 @@ export async function request<T>(
       headers: {
         Accept: "application/json",
         ...(json !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: formData ?? (json !== undefined ? JSON.stringify(json) : undefined),
     });
@@ -39,7 +46,13 @@ export async function request<T>(
   if (res.ok && body?.success) return body.data;
 
   const code =
-    res.status === 404 ? "NOT_FOUND" : res.status === 422 || res.status === 400 ? "VALIDATION" : "SERVER";
+    res.status === 404
+      ? "NOT_FOUND"
+      : res.status === 401
+        ? "UNAUTHORIZED"
+        : res.status === 422 || res.status === 400
+          ? "VALIDATION"
+          : "SERVER";
   const fallback = code === "NOT_FOUND" ? messages.apiNotFound : messages.apiServer;
   throw new ApiError({ code, message: body?.message ?? fallback, status: res.status });
 }
