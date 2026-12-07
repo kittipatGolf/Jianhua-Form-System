@@ -1,5 +1,5 @@
 import { ApplyHeader } from "../_components/ApplyHeader";
-import { DoneScreen } from "../_components/ApplyScreens";
+import { DoneScreen } from "../_components/DoneScreen";
 
 /** S13 ส่งใบสมัครเรียบร้อย (ต้องมีใบสมัครที่ส่งแล้ว) */
 export default function ApplyDonePage() {

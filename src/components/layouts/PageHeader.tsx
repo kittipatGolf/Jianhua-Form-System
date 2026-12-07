@@ -26,7 +26,7 @@ export type PageHeaderProps = {
  */
 export function PageHeader({ name, subName, logoSrc, homeHref = "/", tagline, breadcrumb }: PageHeaderProps) {
   return (
-    <header>
+    <header className="print:hidden">
       <a
         href="#main"
         className="focus-ring sr-only bg-surface px-4 py-2 text-body focus:not-sr-only focus:absolute focus:inset-s-2 focus:top-2"

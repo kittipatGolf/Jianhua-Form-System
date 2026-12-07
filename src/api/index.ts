@@ -2,6 +2,6 @@
 export { submitAgreement } from "./agreement";
 export { getApplication, submitApplication, uploadFile } from "./applications";
 export { getCurrentRound, getHomeContent } from "./content";
-export { ApiError, isApiError, type ApiErrorCode } from "./errors";
+export { ApiError, errorMessage, isApiError, type ApiErrorCode } from "./errors";
 export { getFormOptions } from "./options";
 export { submitSlip } from "./payment";

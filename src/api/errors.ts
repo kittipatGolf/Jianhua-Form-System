@@ -1,6 +1,8 @@
 /**
  * error เดียวที่ทุกฟังก์ชันใน src/api throw: หน้าเว็บแสดง message (ภาษาไทย) ได้เลย
  */
+import { messages } from "@/lib/validation/messages";
+
 export type ApiErrorCode =
   | "NETWORK"
   | "SERVER"
@@ -24,3 +26,7 @@ export class ApiError extends Error {
 }
 
 export const isApiError = (e: unknown): e is ApiError => e instanceof ApiError;
+
+/** ข้อความภาษาไทยสำหรับแสดงใน Toast: ApiError ใช้ message ของมัน · error อื่นใช้ข้อความกลาง */
+export const errorMessage = (e: unknown, fallback: string = messages.apiServer): string =>
+  isApiError(e) ? e.message : fallback;

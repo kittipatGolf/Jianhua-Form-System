@@ -9,6 +9,7 @@ import {
   type FieldValues,
 } from "react-hook-form";
 import { Checkbox, Input, Select } from "@/components/ui";
+import { formatAddress } from "@/lib/address";
 import { cx } from "@/lib/cx";
 import { PROVINCE_OPTIONS } from "@/lib/data/provinces";
 import { Field } from "./Field";
@@ -231,18 +232,10 @@ function AddressSummary<T extends FieldValues>({
   control: Control<T>;
   source: FieldPath<T>;
 }) {
-  const v = (useWatch({ control, name: source }) ?? {}) as AddressFields;
-  const parts = [
-    v.houseNo,
-    v.moo && `หมู่ ${v.moo}`,
-    v.subdistrict && `ต./แขวง ${v.subdistrict}`,
-    v.district && `อ./เขต ${v.district}`,
-    v.province && `จ. ${v.province}`,
-    v.postcode,
-  ].filter(Boolean);
+  const text = formatAddress(useWatch({ control, name: source }) as AddressFields | undefined);
   return (
     <p className="bg-surface-muted px-4 py-3 text-secondary text-text-muted rounded-card">
-      {parts.length ? parts.join(" ") : "ยังไม่ได้กรอกที่อยู่ตามทะเบียนบ้าน"}
+      {text || "ยังไม่ได้กรอกที่อยู่ตามทะเบียนบ้าน"}
     </p>
   );
 }
