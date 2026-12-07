@@ -1,6 +1,6 @@
 /** เมนู Sidebar ของ CMS (ตอนนี้มีแค่ role admin: เห็นทุกเมนู) · เมนู active จาก pathname */
 import type { AdminCounts } from "@/types/admin";
-import { ADMIN_ROUTES, isUnder } from "@/lib/admin/routes";
+import { ADMIN_ROUTES, adminRoundFormHref, getAdminRoundYear, isUnder } from "@/lib/admin/routes";
 import { content } from "@/lib/content";
 import type { IconName } from "@/components/ui";
 import type { BreadcrumbItem, CmsNavGroup } from "@/components/layouts";
@@ -35,6 +35,8 @@ const ALL_ITEMS = GROUPS.flatMap((g) => g.items);
 
 /** หน้า "ภาพรวม" active เฉพาะ /admin · หน้าอื่น active รวมหน้าย่อย */
 function isActive(key: PageKey, pathname: string) {
+  const year = getAdminRoundYear(pathname);
+  if (year && pathname === adminRoundFormHref(year)) return key === "form";
   return key === "home" ? pathname === ADMIN_ROUTES.home : isUnder(pathname, ADMIN_ROUTES[key]);
 }
 

@@ -1,4 +1,6 @@
 import type { AdminRound, AdminRoundRow, AdmissionRound, RoundFormState, RoundSettings, RoundState } from "@/types/round";
+import type { FormDefinition, FormVersion, RoundForms } from "@/types/form-editor";
+import { baseAdmissionForm } from "@/lib/admin/form-blueprint";
 import { content } from "@/lib/content";
 import { daysInMonth, isoToParts, partsToISO } from "@/lib/date-th";
 import { storageGet, storageSet } from "@/lib/storage/safe-storage";
@@ -14,6 +16,7 @@ type StoredRound = RoundSettings & {
   pdfUrl: string;
   state: RoundState;
   formState: Exclude<RoundFormState, "form-locked">;
+  forms?: RoundForms;
 };
 
 const gradeChoices = formOptions.gradeLevels.flatMap((level) =>
@@ -138,9 +141,93 @@ export async function createAdminRound(): Promise<number> {
     state: "round-draft",
     formState: "form-draft",
     pdfUrl: "",
+    forms: { draft: { number: 1, definition: structuredClone(currentForm(latest).definition) }, published: [] },
   };
   write([...list, next]);
   return year;
+}
+
+function formsOf(round: StoredRound): RoundForms {
+  if (round.forms) return round.forms;
+  const initial = { number: 1, definition: baseAdmissionForm() };
+  return round.formState === "form-draft" ? { draft: initial, published: [] } : { published: [initial] };
+}
+
+function currentForm(round: StoredRound): FormVersion {
+  const forms = formsOf(round);
+  return forms.draft ?? forms.published[forms.published.length - 1];
+}
+
+export async function getAdminForm(year: number) {
+  requireLocalMode();
+  const round = findRound(read(), year);
+  const count = applicationCounts().get(year) ?? 0;
+  return { round: toAdmin(round, count), forms: formsOf(round) };
+}
+
+export async function createAdminFormVersion(year: number): Promise<FormVersion> {
+  requireLocalMode();
+  const list = read();
+  const round = findRound(list, year);
+  const forms = formsOf(round);
+  if (forms.draft) return forms.draft;
+  const previous = currentForm(round);
+  const draft = { number: previous.number + 1, definition: structuredClone(previous.definition), updatedAt: new Date().toISOString() };
+  write(list.map((item) => item.year === year ? { ...round, forms: { ...forms, draft } } : item));
+  return draft;
+}
+
+function validateDefinition(definition: FormDefinition, previous: FormDefinition, publish: boolean) {
+  const fieldMap = new Map(definition.steps.flatMap((step) => step.fields.map((field) => [field.id, field] as const)));
+  const seen = new Set<string>();
+  for (const step of definition.steps) {
+    if (seen.has(step.id) || (publish && (!step.label.trim() || !step.fields.length))) throw invalid(messages.formInvalid);
+    seen.add(step.id);
+    for (const field of step.fields) {
+      if (seen.has(field.id) || (publish && !field.label.trim())) throw invalid(messages.formInvalid);
+      if (publish && !field.core && ["dropdown", "radio", "checkbox"].includes(field.type) && !field.options?.length) {
+        throw invalid(messages.formChoicesRequired);
+      }
+      for (const rule of field.rules) {
+        if (rule.sourceId === field.id || !fieldMap.has(rule.sourceId) || !rule.value.trim()) throw invalid(messages.formInvalid);
+      }
+      seen.add(field.id);
+    }
+  }
+  for (const step of previous.steps) {
+    for (const old of step.fields.filter((field) => field.core)) {
+      const field = definition.steps.find((item) => item.id === step.id)?.fields.find((item) => item.id === old.id);
+      if (!field || !field.core || field.type !== old.type || field.required !== old.required ||
+          JSON.stringify(field.rules) !== JSON.stringify(old.rules) || JSON.stringify(field.options) !== JSON.stringify(old.options)) {
+        throw invalid(messages.formCoreLocked);
+      }
+    }
+  }
+  // เงื่อนไขที่อ้างย้อนกันจะไม่มีลำดับประมวลผลที่ชัดเจน
+  function visit(id: string, ancestors: Set<string>): void {
+    if (ancestors.has(id)) throw invalid(messages.formRuleCycle);
+    const next = new Set(ancestors).add(id);
+    for (const rule of fieldMap.get(id)?.rules ?? []) visit(rule.sourceId, next);
+  }
+  for (const id of fieldMap.keys()) visit(id, new Set());
+}
+
+export async function saveAdminForm(year: number, number: number, definition: FormDefinition, publish = false): Promise<FormVersion> {
+  requireLocalMode();
+  const list = read();
+  const round = findRound(list, year);
+  const forms = formsOf(round);
+  if (forms.draft?.number !== number) throw invalid(messages.formDraftChanged);
+  validateDefinition(definition, forms.draft.definition, publish);
+  const at = new Date().toISOString();
+  const version: FormVersion = { number, updatedAt: at, definition: structuredClone(definition), ...(publish && { publishedAt: at }) };
+  const next: StoredRound = {
+    ...round,
+    formState: publish ? "form-published" : round.formState,
+    forms: publish ? { published: [...forms.published, version] } : { ...forms, draft: version },
+  };
+  write(list.map((item) => item.year === year ? next : item));
+  return version;
 }
 
 export async function saveAdminRound(originalYear: number, settings: RoundSettings): Promise<AdminRound> {

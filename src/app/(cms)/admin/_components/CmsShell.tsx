@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
 import type { AdminCounts, AdminUser } from "@/types/admin";
 import type { AdmissionRound } from "@/types/round";
-import { ADMIN_ROLE_LABEL, ADMIN_ROUTES, adminRoundHref, getAdminRoundYear } from "@/lib/admin/routes";
+import { ADMIN_ROLE_LABEL, ADMIN_ROUTES, adminRoundFormHref, adminRoundHref, getAdminRoundYear } from "@/lib/admin/routes";
 import { content } from "@/lib/content";
 import { messages } from "@/lib/validation/messages";
 import { errorMessage, getAdminCounts, getMe, getRounds, logout } from "@/api";
@@ -32,6 +32,7 @@ export function CmsShell({ children }: { children: ReactNode }) {
   const [loggingOut, setLoggingOut] = useState(false);
   const [crumb, setCrumb] = useState<string | null>(null);
   const detailYear = getAdminRoundYear(pathname);
+  const onRoundForm = detailYear !== undefined && pathname === adminRoundFormHref(detailYear);
   const year = detailYear ?? (rounds.length && !rounds.some((r) => r.year === selectedYear) ? rounds[0].year : selectedYear);
 
   // ผู้ใช้ปัจจุบัน · session หมดอายุ → หน้าเข้าสู่ระบบ
@@ -116,7 +117,13 @@ export function CmsShell({ children }: { children: ReactNode }) {
         }
         topBar={
           <CmsTopBar
-            breadcrumb={buildBreadcrumb(pathname, detailYear ? cms.yearOption(detailYear) : crumb)}
+            breadcrumb={onRoundForm && detailYear
+              ? [
+                { label: cms.pages.rounds.title, href: ADMIN_ROUTES.rounds },
+                { label: cms.yearOption(detailYear), href: adminRoundHref(detailYear) },
+                { label: cms.pages.form.title },
+              ]
+              : buildBreadcrumb(pathname, detailYear ? cms.yearOption(detailYear) : crumb)}
             actions={
               <>
                 <div className="w-56">
@@ -127,7 +134,8 @@ export function CmsShell({ children }: { children: ReactNode }) {
                     value={String(year)}
                     onChange={(value) => {
                       const nextYear = Number(value);
-                      if (detailYear) router.push(adminRoundHref(nextYear));
+                      if (onRoundForm) router.push(adminRoundFormHref(nextYear));
+                      else if (detailYear) router.push(adminRoundHref(nextYear));
                       else setYear(nextYear);
                     }}
                   />

@@ -3,7 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { AdminRound, RoundOptionGroup, RoundSettings } from "@/types/round";
-import { ADMIN_ROUTES, adminRoundHref } from "@/lib/admin/routes";
+import { ADMIN_ROUTES, adminRoundFormHref, adminRoundHref } from "@/lib/admin/routes";
 import { content } from "@/lib/content";
 import { formatThaiDate, isValidParts, isoToParts, partsToISO, THAI_MONTHS, toCE } from "@/lib/date-th";
 import { messages } from "@/lib/validation/messages";
@@ -148,10 +148,10 @@ function RoundSettingsForm({ initial }: { initial: AdminRound }) {
           className="[&>[role=tab]]:text-label"
           aria-label={text.info}
           value="general"
-          onChange={() => {}}
+          onChange={(tab) => { if (tab === "form") router.push(adminRoundFormHref(round.year)); }}
           items={[
             { value: "general", label: text.general, panelId: "round-general" },
-            { value: "form", label: text.formTab, disabled: true },
+            { value: "form", label: text.formTab },
             { value: "conditions", label: text.conditions, disabled: true },
           ]}
         />
