@@ -6,6 +6,8 @@ export {
   getApplicationDetail,
   getDashboard,
   listApplications,
+  listSlipQueue,
+  reviewSlip,
 } from "./admin";
 export { submitAgreement } from "./agreement";
 export { getApplication, submitApplication, uploadFile } from "./applications";

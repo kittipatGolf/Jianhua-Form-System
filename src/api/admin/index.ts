@@ -4,6 +4,9 @@ import * as http from "../_http/admin";
 import * as mock from "../_mock/admin";
 import { USE_MOCK } from "../config";
 
+// จุดเชื่อม A05: สลับสองฟังก์ชันนี้ไปตัวเชื่อม PHP ได้เมื่อมีสัญญา API
+export { listSlipQueue, reviewSlip } from "./slips.local";
+
 const impl = USE_MOCK ? mock : http;
 
 /** ตัวเลขบนเมนู Sidebar ของปีการศึกษานั้น: สลิปรอตรวจ · รอรับมอบตัว */

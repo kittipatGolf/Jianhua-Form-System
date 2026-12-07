@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
 import type { AdminCounts, AdminUser } from "@/types/admin";
 import type { AdmissionRound } from "@/types/round";
 import { ADMIN_ROLE_LABEL, ADMIN_ROUTES } from "@/lib/admin/routes";
@@ -27,6 +27,7 @@ export function CmsShell({ children }: { children: ReactNode }) {
   const [rounds, setRounds] = useState<AdmissionRound[]>([]);
   const [year, setYear] = useState<number>(admission.academicYearBE);
   const [counts, setCounts] = useState<AdminCounts>();
+  const [countsVersion, refreshCounts] = useReducer((version: number) => version + 1, 0);
   const [loggingOut, setLoggingOut] = useState(false);
   const [crumb, setCrumb] = useState<string | null>(null);
 
@@ -61,7 +62,7 @@ export function CmsShell({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // ตัวเลขบนเมนู: โหลดใหม่เมื่อเปลี่ยนปีหรือเปลี่ยนหน้า
+  // ตัวเลขบนเมนู: โหลดใหม่เมื่อเปลี่ยนปี เปลี่ยนหน้า หรือบันทึกงานในหน้าเดิม
   useEffect(() => {
     let cancelled = false;
     getAdminCounts(year).then(
@@ -71,7 +72,7 @@ export function CmsShell({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [year, pathname]);
+  }, [year, pathname, countsVersion]);
 
   const signOut = async () => {
     if (loggingOut) return;
@@ -92,8 +93,8 @@ export function CmsShell({ children }: { children: ReactNode }) {
   }));
   const round = rounds.find((r) => r.year === year);
   const context = useMemo<CmsContextValue>(
-    () => ({ user, year, setCrumb }),
-    [user, year],
+    () => ({ user, year, refreshCounts, setCrumb }),
+    [user, year, refreshCounts],
   );
 
   return (

@@ -173,6 +173,30 @@ export const content = {
       content: { title: "เนื้อหาหน้าแรก", description: "แก้ไขข้อความและรูปภาพบนหน้าแรก" },
       users: { title: "ผู้ใช้หลังบ้าน", description: "จัดการบัญชีและสิทธิ์ของเจ้าหน้าที่" },
     },
+    /** A05 ตรวจสลิป */
+    slipQueue: {
+      description: (n: number) => `รอตรวจ ${n} ใบ · เรียงจากส่งก่อน`,
+      search: "ค้นหาชื่อ หรือเลขที่ใบสมัคร",
+      allDates: "ทุกวันที่ส่งสลิป",
+      pendingFilter: "สถานะ: รอตรวจสลิป",
+      sentAt: "ส่งสลิปเมื่อ",
+      check: "ตรวจสอบ",
+      empty: "ไม่มีสลิปรอตรวจ",
+      amount: "ยอดที่ต้องชำระ",
+      account: "บัญชีปลายทาง",
+      attachedAt: "แนบสลิปเมื่อ",
+      guardian: "ผู้ปกครอง",
+      note: "หมายเหตุ",
+      notePlaceholder: "ถ้าไม่ผ่าน ระบุเหตุผล เช่น ยอดเงินไม่ตรง",
+      notification: "ระบบไม่แจ้งผู้ปกครองอัตโนมัติ ถ้าสลิปไม่ผ่าน เจ้าหน้าที่โทรแจ้งตามเบอร์ด้านบน",
+      preview: "ภาพสลิป · คลิกเพื่อขยาย",
+      missingPreview: "ไม่สามารถแสดงไฟล์สลิปได้",
+      viewFile: "เปิดไฟล์สลิป",
+      approve: "สลิปผ่าน",
+      reject: "สลิปไม่ผ่าน",
+      approved: (no: string) => `สลิปผ่านแล้ว · ${no}`,
+      rejected: (no: string) => `บันทึกสลิปไม่ผ่านแล้ว · ${no}`,
+    },
     /** A02 ภาพรวม */
     dashboard: {
       description: (year: number, open?: string, close?: string) =>

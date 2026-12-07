@@ -218,6 +218,8 @@ export type SlipReview = {
   by: string;
   /** เหตุผลที่ไม่ผ่าน */
   reason?: string;
+  /** หมายเหตุประกอบผลผ่าน */
+  note?: string;
 };
 
 export type Application = {
