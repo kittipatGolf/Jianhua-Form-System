@@ -1,11 +1,13 @@
 // ฟังก์ชันที่หน้าเว็บเรียก: import จาก "@/api" เท่านั้น ห้าม import src/mock หรือ _mock/_http โดยตรง
 // (route handler ฝั่ง server ใช้ "@/api/server")
 export {
+  completeHandover,
   exportApplications,
   getAdminCounts,
   getApplicationDetail,
   getDashboard,
   listApplications,
+  listHandoverQueue,
   listSlipQueue,
   reviewSlip,
 } from "./admin";

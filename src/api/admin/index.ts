@@ -6,6 +6,7 @@ import { USE_MOCK } from "../config";
 
 // จุดเชื่อม A05: สลับสองฟังก์ชันนี้ไปตัวเชื่อม PHP ได้เมื่อมีสัญญา API
 export { listSlipQueue, reviewSlip } from "./slips.local";
+export { completeHandover, listHandoverQueue } from "./handover.local";
 
 const impl = USE_MOCK ? mock : http;
 

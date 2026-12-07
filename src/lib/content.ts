@@ -197,6 +197,25 @@ export const content = {
       approved: (no: string) => `สลิปผ่านแล้ว · ${no}`,
       rejected: (no: string) => `บันทึกสลิปไม่ผ่านแล้ว · ${no}`,
     },
+    /** A06 รับมอบตัว */
+    handoverQueue: {
+      description: (n: number) => `สลิปผ่านแล้ว รอเจ้าหน้าที่ลงชื่อรับมอบตัว ${n} ใบ`,
+      pendingFilter: "สถานะ: รอรับมอบตัว",
+      allDates: "ทุกวันที่ลงชื่อ",
+      signedAt: "ผู้ปกครองลงชื่อเมื่อ",
+      empty: "ไม่มีใบสมัครรอรับมอบตัว",
+      guardianSection: "ส่วนของผู้ปกครอง",
+      staffSection: "ส่วนของเจ้าหน้าที่",
+      guardian: "ข้าพเจ้า",
+      relation: "เกี่ยวข้องเป็น",
+      agreementDate: "วันที่ลงชื่อ",
+      guardianSignature: "ลายมือชื่อผู้ปกครอง",
+      receiver: "ผู้รับมอบตัว",
+      receivedDate: "วันที่รับมอบตัว",
+      staffSignature: "ลงชื่อผู้รับมอบตัว",
+      save: "บันทึกการรับมอบตัว",
+      saved: (no: string) => `บันทึกการรับมอบตัวแล้ว · ${no}`,
+    },
     /** A02 ภาพรวม */
     dashboard: {
       description: (year: number, open?: string, close?: string) =>

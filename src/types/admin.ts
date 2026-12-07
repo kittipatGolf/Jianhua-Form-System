@@ -16,7 +16,7 @@ export type AdminUser = {
 export type AdminCounts = {
   /** สลิปรอตรวจ (slip-pending) */
   slipPending: number;
-  /** สลิปผ่านแล้ว รอรับมอบตัว */
+  /** สลิปผ่านและผู้ปกครองลงชื่อแล้ว รอเจ้าหน้าที่รับมอบตัว */
   handoverPending: number;
 };
 
@@ -75,7 +75,7 @@ export type AdminDashboard = {
   /** เวลาแนบสลิปของรายการที่รอตรวจนานที่สุด (ISO) */
   oldestSlipPendingAt: string | null;
   slipRejected: number;
-  /** สลิปผ่านแล้ว รอรับมอบตัว */
+  /** สลิปผ่านและผู้ปกครองลงชื่อแล้ว รอเจ้าหน้าที่รับมอบตัว */
   handoverPending: number;
   handoverDone: number;
   /** จำนวนตามระดับชั้นและชั้นย่อย (เรียงตามลำดับชั้น · เฉพาะที่มีผู้สมัคร) */
@@ -108,4 +108,20 @@ export type ReviewSlipInput = Pick<SlipReview, "result"> & {
   note: string;
   /** กันการบันทึกผลให้สลิปคนละไฟล์กับที่เปิดตรวจ */
   slipId?: string;
+};
+
+/** คิว A06 กรองตามวันที่ผู้ปกครองลงชื่อ */
+export type HandoverQueueFilters = Pick<ApplicationFilters, "year" | "q" | "level" | "date" | "page">;
+
+export type HandoverQueueRow = Pick<ApplicationRow, "id" | "no" | "studentName" | "gradeLevel" | "grade"> &
+  Pick<Application, "agreementAt"> & {
+    agreement: Agreement;
+    guardian: Pick<Guardian, "relation" | "relationOther">;
+  };
+
+export type HandoverQueue = AdminQueue<HandoverQueueRow>;
+
+export type CompleteHandoverInput = {
+  receiverName: string;
+  signature: Extract<SignatureValue, { mode: "draw" }>;
 };

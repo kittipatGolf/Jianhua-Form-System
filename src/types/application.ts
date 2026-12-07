@@ -239,5 +239,5 @@ export type Application = {
   /** เวลาที่ผู้ปกครองลงชื่อมอบตัว (ISO datetime) */
   agreementAt?: string;
   /** เจ้าหน้าที่รับมอบตัวแล้ว (สถานะ handover-done) */
-  handover?: { at: string; by: string };
+  handover?: { at: string; by: string; signature?: Extract<SignatureValue, { mode: "draw" }> };
 };

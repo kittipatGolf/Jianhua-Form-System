@@ -2,6 +2,7 @@
  * ข้อมูลหลังบ้าน (mock): อ่านใบสมัครที่ผู้ปกครองส่งใน localStorage ของเบราว์เซอร์นี้ (แต่ละเครื่องเห็นข้อมูลของตัวเอง)
  */
 import { toApplicationRow } from "@/lib/admin/application-row";
+import { awaitsHandover } from "@/lib/admin/handover";
 import { messages } from "@/lib/validation/messages";
 import { rounds } from "@/mock/data/rounds";
 import { delay, readApplications } from "@/mock/db";
@@ -35,7 +36,7 @@ const countBy = (list: Application[], status: Application["status"]) => list.fil
 export async function getAdminCounts(yearBE: number): Promise<AdminCounts> {
   await delay(100, 200);
   const list = applicationsOf(yearBE);
-  return { slipPending: countBy(list, "slip-pending"), handoverPending: countBy(list, "slip-approved") };
+  return { slipPending: countBy(list, "slip-pending"), handoverPending: list.filter(awaitsHandover).length };
 }
 
 export async function getDashboard(yearBE: number): Promise<AdminDashboard> {
@@ -71,7 +72,7 @@ export async function getDashboard(yearBE: number): Promise<AdminDashboard> {
     slipPending: pendingSlipTimes.length,
     oldestSlipPendingAt: pendingSlipTimes[0] ?? null,
     slipRejected: countBy(list, "slip-rejected"),
-    handoverPending: countBy(list, "slip-approved"),
+    handoverPending: list.filter(awaitsHandover).length,
     handoverDone: countBy(list, "handover-done"),
     byGrade,
     recent: list.slice(0, 5).map(toApplicationRow),
