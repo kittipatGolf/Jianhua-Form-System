@@ -25,10 +25,14 @@ export type FooterActionBarProps = {
   nextType?: "button" | "submit";
   nextLoading?: boolean;
   nextDisabled?: boolean;
-  /** สถานะร่างที่บันทึกในเครื่อง (ตั้งต้น "idle" = ไม่แสดง) */
+  /**
+   * สถานะร่างที่บันทึกในเครื่อง · ไม่ส่ง = ไม่มีแถวสถานะร่าง (มือถือสูง 69px)
+   * ส่งมา (รวม "idle") = จองแถวไว้ (มือถือสูง 95px) แถบจึงไม่กระโดดตอนเริ่มบันทึกร่าง
+   */
   draftStatus?: DraftStatus;
   /**
-   * มือถือ: ติดล่างจอ (ตั้งต้น true) · body เว้นที่ท้ายหน้าให้อัตโนมัติ (globals.css)
+   * มือถือ: ติดล่างจอ (ตั้งต้น true) · body เว้นที่ท้ายหน้าเท่าความสูงแถบให้อัตโนมัติ (globals.css)
+   * · เว้น safe-area ด้านล่างของ iPhone
    * false = วางตามตำแหน่งปกติ เช่น ตัวอย่างใน /dev/ui
    */
   fixedOnMobile?: boolean;
@@ -52,44 +56,52 @@ export function FooterActionBar({
   nextType = "button",
   nextLoading,
   nextDisabled,
-  draftStatus = "idle",
+  draftStatus,
   fixedOnMobile = true,
   children,
   className,
 }: FooterActionBarProps) {
   const showBack = backHref !== undefined || onBack !== undefined;
   const showNext = nextHref !== undefined || onNext !== undefined || nextType === "submit";
+  const hasDraft = draftStatus !== undefined;
 
   return (
     <div
       data-fixed-action-bar={fixedOnMobile || undefined}
+      data-draft-status={hasDraft || undefined}
       className={cx(
         "flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border px-page-mobile py-3",
         fixedOnMobile
-          ? "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:bg-surface max-md:shadow-raised"
+          ? [
+              "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:bg-surface max-md:shadow-raised",
+              "max-md:pb-[calc(--spacing(3)+env(safe-area-inset-bottom))]",
+            ]
           : "max-md:bg-surface",
         "md:flex-nowrap md:gap-4 md:bg-bg md:px-module md:py-5",
         className,
       )}
     >
-      <p
-        role="status"
-        className={cx(
-          "order-1 flex min-h-4 basis-full items-center gap-1 text-caption md:order-2 md:basis-auto",
-          draftStatus === "error" ? "text-danger" : "text-text-muted",
-        )}
-      >
-        {draftStatus !== "idle" && (
-          <>
-            <Icon
-              name={draftStatus === "saving" ? "loader" : draftStatus === "error" ? "alert-circle" : "check"}
-              size="sm"
-              className={cx(draftStatus === "saving" && "animate-spin", draftStatus === "saved" && "text-text")}
-            />
-            {DRAFT_TEXT[draftStatus]}
-          </>
-        )}
-      </p>
+      {hasDraft && (
+        <p
+          role="status"
+          className={cx(
+            "order-1 flex basis-full items-center gap-1 overflow-hidden text-caption whitespace-nowrap",
+            "max-md:h-draft-status md:order-2 md:min-h-4 md:basis-auto",
+            draftStatus === "error" ? "text-danger" : "text-text-muted",
+          )}
+        >
+          {draftStatus !== "idle" && (
+            <>
+              <Icon
+                name={draftStatus === "saving" ? "loader" : draftStatus === "error" ? "alert-circle" : "check"}
+                size="sm"
+                className={cx(draftStatus === "saving" && "animate-spin", draftStatus === "saved" && "text-text")}
+              />
+              {DRAFT_TEXT[draftStatus]}
+            </>
+          )}
+        </p>
+      )}
 
       {showBack && (
         <div className="order-2 flex min-w-0 flex-1 md:order-1 md:flex-none">

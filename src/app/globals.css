@@ -77,6 +77,7 @@
   --spacing-switch-w: var(--size-switch-width);
   --spacing-switch-h: var(--size-switch-height);
   --spacing-gutter: var(--size-grid-gutter);
+  --spacing-draft-status: var(--size-draft-status-mobile);
   --spacing-page-mobile: var(--size-page-margin-mobile);
   --spacing-module: var(--size-module-padding);
   --spacing-module-mobile: var(--size-module-padding-mobile);
@@ -127,10 +128,14 @@
   border-left-width: var(--size-alert-accent);
 }
 
-/* มือถือ: เว้นที่ท้ายหน้าให้ FooterActionBar ที่ติดล่างจอ ไม่ให้บังส่วนท้ายเว็บ */
-@media (width < 768px) {
+/* มือถือ: เว้นที่ท้ายหน้าเท่าความสูง FooterActionBar ที่ติดล่างจอ (+ safe-area ของ iPhone)
+   ไม่ให้แถบบังช่องสุดท้ายและส่วนท้ายเว็บ */
+@media screen and (width < 768px) {
   body:has([data-fixed-action-bar]) {
-    padding-bottom: var(--size-action-bar-mobile);
+    padding-bottom: calc(var(--size-action-bar-mobile-compact) + env(safe-area-inset-bottom));
+  }
+  body:has([data-fixed-action-bar][data-draft-status]) {
+    padding-bottom: calc(var(--size-action-bar-mobile) + env(safe-area-inset-bottom));
   }
 }
 
