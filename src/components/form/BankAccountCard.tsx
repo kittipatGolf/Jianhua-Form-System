@@ -1,7 +1,7 @@
 "use client";
 
 import type { HTMLAttributes } from "react";
-import { Button, Icon, useToast } from "@/components/ui";
+import { CopyButton, Icon } from "@/components/ui";
 import { content, formatAccountNo } from "@/lib/content";
 import { cx } from "@/lib/cx";
 
@@ -15,17 +15,7 @@ export type BankAccountCardProps = HTMLAttributes<HTMLDivElement> & {
  * ปุ่ม "คัดลอก" คัดลอกเฉพาะตัวเลขของเลขบัญชี
  */
 export function BankAccountCard({ layout = "stacked", className, ...rest }: BankAccountCardProps) {
-  const toast = useToast();
   const { payment, admission } = content;
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(payment.accountNo);
-      toast.show({ type: "success", message: "คัดลอกเลขบัญชีแล้ว" });
-    } catch {
-      toast.show({ type: "error", message: "คัดลอกไม่สำเร็จ กรุณาจดเลขบัญชีเอง" });
-    }
-  };
 
   return (
     <div
@@ -54,15 +44,13 @@ export function BankAccountCard({ layout = "stacked", className, ...rest }: Bank
           <dt className="sr-only">ชื่อบัญชี</dt>
           <dd className="text-body text-text">ชื่อบัญชี {payment.accountName}</dd>
         </dl>
-        <Button
-          variant="secondary"
-          iconLeft="copy"
-          onClick={copy}
+        <CopyButton
+          text={payment.accountNo}
+          successMessage="คัดลอกเลขบัญชีแล้ว"
+          errorMessage="คัดลอกไม่สำเร็จ กรุณาจดเลขบัญชีเอง"
           aria-label={`คัดลอกเลขบัญชี ${formatAccountNo(payment.accountNo)}`}
           className={layout === "row" ? "self-start md:self-auto" : "self-start"}
-        >
-          คัดลอก
-        </Button>
+        />
       </div>
     </div>
   );

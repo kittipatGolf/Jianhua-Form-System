@@ -22,7 +22,7 @@ export type SiteFooterProps = {
  */
 export function SiteFooter({ brand, items }: SiteFooterProps) {
   return (
-    <footer className="bg-inverse px-page-mobile py-6 text-text-on-primary md:px-6">
+    <footer className="bg-inverse px-page-mobile py-6 text-text-on-primary md:px-6 print:hidden">
       <div className="mx-auto flex w-full max-w-content flex-col gap-1 md:flex-row md:items-center md:justify-between md:gap-4">
         <p className="text-body-medium">{brand}</p>
         <p className="flex flex-wrap items-center gap-x-1 text-secondary">

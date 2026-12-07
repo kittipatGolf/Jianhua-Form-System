@@ -22,6 +22,22 @@ export function toAddressPayload(v: AddressFormValue): AddressPayload {
   };
 }
 
+/** ที่อยู่ 1 บรรทัด เช่น "12/3 หมู่ 4 ต./แขวง บางรัก อ./เขต บางรัก จ. กรุงเทพมหานคร 10500" · ช่องว่างถูกข้าม */
+export function formatAddress(v: Partial<AddressPayload> | null | undefined): string {
+  if (!v) return "";
+  return [
+    v.houseNo,
+    v.moo && `หมู่ ${v.moo}`,
+    v.subdistrict && `ต./แขวง ${v.subdistrict}`,
+    v.district && `อ./เขต ${v.district}`,
+    v.province && `จ. ${v.province}`,
+    v.postcode,
+  ]
+    .map((s) => (typeof s === "string" ? s.trim() : s))
+    .filter(Boolean)
+    .join(" ");
+}
+
 /**
  * ที่อยู่ติดต่อสำหรับส่ง backend
  * ติ๊ก "ใช้ที่อยู่เดียวกับทะเบียนบ้าน" → ใช้ค่าจากที่อยู่ตามทะเบียนบ้านครบทุกช่อง

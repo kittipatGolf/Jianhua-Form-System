@@ -7,6 +7,7 @@ import {
   Button,
   Checkbox,
   ConfirmModal,
+  CopyButton,
   DatePicker,
   ErrorText,
   FileUpload,
@@ -16,7 +17,9 @@ import {
   KeepWords,
   Label,
   Modal,
+  Panel,
   RadioGroup,
+  ResultState,
   STATUS_META,
   Select,
   Skeleton,
@@ -30,7 +33,7 @@ import {
   Stepper,
 } from "@/components/ui";
 import { formatThaiDate } from "@/lib/date-th";
-import { DocChecklistItem, FooterActionBar, FormRow, FormSheet } from "@/components/form";
+import { DocChecklistItem, FooterActionBar, FormRow, FormSheet, ReviewList, ReviewSection } from "@/components/form";
 import { HeroBanner, PageContainer, PageHeader, PageTitle, SiteFooter } from "@/components/layouts";
 import { ApplyPatternsShowcase, FormShowcase } from "./FormShowcase";
 import { SampleForm } from "./SampleForm";
@@ -79,6 +82,7 @@ const SECTIONS = [
   ["modal", "Modal · ConfirmModal · Toast"],
   ["stepper", "Stepper"],
   ["footer-bar", "FooterActionBar"],
+  ["review-done", "ReviewSection · Panel · CopyButton · ResultState"],
   ["layouts", "Layouts"],
   ["layer-3", "③ Form components"],
   ["form-patterns", "แพทเทิร์น S04/S05"],
@@ -150,6 +154,7 @@ export function Showcase() {
       <ModalSection />
       <StepperSection />
       <FooterActionBarSection />
+      <ReviewDoneSection />
       <LayoutsSection />
 
       <LayerHeading id="layer-3" title="③ Form components" description="ใช้ react-hook-form + zod จริง กด “ตรวจสอบ” ท้ายส่วนนี้เพื่อดู error ของทุกช่อง" />
@@ -742,6 +747,48 @@ function LayoutsSection() {
               { label: "www.jianhua.ac.th", href: "https://www.jianhua.ac.th", external: true },
             ]}
           />
+        </div>
+      </Demo>
+    </Section>
+  );
+}
+
+function ReviewDoneSection() {
+  return (
+    <Section id="review-done" title="ReviewSection · ReviewList · Panel · CopyButton · ResultState">
+      <Demo label="ReviewSection (accordion + ลิงก์แก้ไข) · ReviewList ค่าว่างแสดง “–”">
+        <div className="w-full">
+          <ReviewSection title="ข้อมูลนักเรียน" editHref="#review-done">
+            <ReviewList
+              heading="ข้อมูลส่วนตัว"
+              items={[
+                { label: "ชื่อ-นามสกุล", value: "เด็กชายสมชาย ใจดี" },
+                { label: "วันเกิด", value: formatThaiDate("2015-05-12") },
+                { label: "เลขบัตรประชาชน", value: "1-1037-02071-56-1" },
+                { label: "ชื่อเล่น", value: "" },
+              ]}
+            />
+          </ReviewSection>
+          <ReviewSection title="ปิดไว้ตอนเริ่ม (defaultOpen={false})" defaultOpen={false}>
+            <ReviewList items={[{ label: "ไฟล์แนบ", value: "สำเนาทะเบียนบ้าน.pdf" }]} />
+          </ReviewSection>
+        </div>
+      </Demo>
+      <Demo label="Panel (กล่องข้อความพื้นเทา)">
+        <Panel>ข้าพเจ้ายินยอมให้บุตรหลานปฏิบัติตามระเบียบของโรงเรียนทุกประการ</Panel>
+      </Demo>
+      <Demo label="CopyButton (คัดลอกแล้วแสดง Toast)">
+        <div className="flex flex-wrap gap-3">
+          <CopyButton text="APP-2570-000123" />
+          <CopyButton text="123-4-56789-0" variant="ghost" label="คัดลอกเลขบัญชี" />
+        </div>
+      </Demo>
+      <Demo label='ResultState tone="success" / "danger"'>
+        <div className="grid w-full gap-6 md:grid-cols-2">
+          <ResultState title="เสร็จเรียบร้อย" description="บันทึกข้อมูลการสมัครแล้ว">
+            <Button iconLeft="download">ดาวน์โหลดไฟล์ PDF</Button>
+          </ResultState>
+          <ResultState tone="danger" icon="alert-circle" title="ไม่พบใบสมัคร" description="กรุณาเริ่มสมัครใหม่" />
         </div>
       </Demo>
     </Section>
