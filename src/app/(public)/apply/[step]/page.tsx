@@ -1,15 +1,18 @@
 import { notFound } from "next/navigation";
 import type { ApplyStepSlug } from "@/types/application";
 import { ApplyHeader } from "../_components/ApplyHeader";
-import { StepScreen } from "../_components/ApplyScreens";
+import { FamilyStep } from "../_components/FamilyStep";
 import { GeneralStep } from "../_components/GeneralStep";
 import { OtherStep } from "../_components/OtherStep";
 import { StepForm } from "../_components/StepForm";
+import { StudentStep } from "../_components/StudentStep";
 import { isStepSlug, STEP_SLUGS } from "../_lib/steps";
 
-/** เนื้อหาของขั้นที่ทำ UI จริงแล้ว · ขั้นที่ยังไม่มีใช้ StepScreen ชั่วคราว (ApplyScreens.tsx) */
-const STEP_CONTENT: Partial<Record<ApplyStepSlug, () => React.JSX.Element>> = {
+/** เนื้อหาของแต่ละขั้น */
+const STEP_CONTENT: Record<ApplyStepSlug, () => React.JSX.Element> = {
   general: GeneralStep,
+  student: StudentStep,
+  family: FamilyStep,
   other: OtherStep,
 };
 
@@ -25,13 +28,9 @@ export default async function ApplyStepPage({ params }: PageProps<"/apply/[step]
   return (
     <>
       <ApplyHeader />
-      {Content ? (
-        <StepForm slug={step}>
-          <Content />
-        </StepForm>
-      ) : (
-        <StepScreen slug={step} />
-      )}
+      <StepForm slug={step}>
+        <Content />
+      </StepForm>
     </>
   );
 }

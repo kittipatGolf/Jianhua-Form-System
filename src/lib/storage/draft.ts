@@ -5,6 +5,7 @@
  * - ทุกการอ่าน/เขียนไม่ throw (ดู safe-storage)
  */
 import type { FileRef } from "@/types/file";
+import { isFileRef } from "../file.ts";
 import { storageGet, storageRemove, storageSet } from "./safe-storage.ts";
 
 export const DRAFT_KEY = "jianhua:apply-draft:v1";
@@ -60,17 +61,6 @@ export function clearDraft(): void {
 }
 
 /* ---------- ไฟล์ในร่าง ---------- */
-
-export function isFileRef(v: unknown): v is FileRef {
-  return (
-    typeof v === "object" &&
-    v !== null &&
-    typeof (v as FileRef).id === "string" &&
-    typeof (v as FileRef).name === "string" &&
-    typeof (v as FileRef).size === "number" &&
-    typeof (v as FileRef).mime === "string"
-  );
-}
 
 /** blob: URL ใช้ได้เฉพาะแท็บที่สร้าง จึงถือว่าใช้ไม่ได้เสมอเมื่อโหลดจากร่าง */
 const isDeadFileRef = (ref: FileRef) => typeof ref.url === "string" && ref.url.startsWith("blob:");

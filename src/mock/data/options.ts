@@ -10,6 +10,7 @@ const range = (prefix: string, n: number): Option[] =>
   Array.from({ length: n }, (_, i) => ({ value: `${prefix}${i + 1}`, label: `${prefix}${i + 1}` }));
 
 export const formOptions: FormOptions = {
+  // TODO(figma): ค่าชั่วคราว Figma ไม่ได้แสดงรายการตัวเลือก (ดู docs/TODO-design.md ข้อ 10)
   bloodTypes: opts(["A", "B", "AB", "O", "ไม่ทราบ"]),
   ethnicities: opts(["ไทย", "จีน", "พม่า", "ลาว", "กัมพูชา"]),
   nationalities: opts(["ไทย", "จีน", "พม่า", "ลาว", "กัมพูชา"]),
@@ -32,6 +33,16 @@ export const formOptions: FormOptions = {
     { value: "father-deceased", label: "บิดาถึงแก่กรรม" },
     { value: "mother-deceased", label: "มารดาถึงแก่กรรม" },
     { value: "both-deceased", label: "บิดาและมารดาถึงแก่กรรม" },
+  ],
+
+  lifeStatuses: [
+    { value: "alive", label: "มีชีวิตอยู่" },
+    { value: "deceased", label: "เสียชีวิต" },
+  ],
+
+  guardianRelations: [
+    { value: "father", label: "บิดา" },
+    { value: "mother", label: "มารดา" },
   ],
 
   gradeLevels: [

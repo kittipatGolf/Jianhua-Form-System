@@ -3,13 +3,12 @@
 /**
  * ⚠️ ไฟล์ชั่วคราว: เนื้อหาโครงของแต่ละหน้าใต้ /apply (ชื่อหน้า + ปุ่มเปลี่ยนหน้า)
  * - ทำหน้าจริงตาม Figma "05 Screens" (node 48:613 / 48:614) เป็นไฟล์ของแต่ละหน้าเอง แล้วลบ export ที่ไม่ใช้ออกจากไฟล์นี้
- * - ทำแล้ว: S02 (PrepareScreen.tsx) · S03 (GeneralStep.tsx) · S09 (OtherStep.tsx)
+ * - ทำแล้ว: S02 (PrepareScreen.tsx) · S03 (GeneralStep.tsx) · S04 (StudentStep.tsx) · S05 (FamilyStep.tsx) · S09 (OtherStep.tsx)
  * - ลบไฟล์นี้ทิ้งเมื่อทำหน้าจริงครบ (Prompt 2 และ 4)
  * - ห้ามหน้าจริง import อะไรจากไฟล์นี้
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import type { ApplyStepSlug } from "@/types/application";
 import { content } from "@/lib/content";
 import { getCurrentApplicationId } from "@/lib/storage/current-application";
 import { messages } from "@/lib/validation/messages";
@@ -21,7 +20,6 @@ import { APPLY_ROUTES, stepHref } from "../_lib/routes";
 import { APPLY_STEPS } from "../_lib/steps";
 import { ApplyStepper } from "./ApplyHeader";
 import { useApplyPage } from "./ApplyProvider";
-import { StepForm } from "./StepForm";
 
 /** ชื่อชั่วคราวของหน้าที่ไม่ใช่ขั้นฟอร์ม (TODO(figma): เปลี่ยนเป็นข้อความจริง) */
 const PAGE_NAMES = {
@@ -53,16 +51,6 @@ function Placeholder({
         {children}
       </div>
     </FormSheet>
-  );
-}
-
-/* ---------- S04–S05 ---------- */
-
-export function StepScreen({ slug }: { slug: ApplyStepSlug }) {
-  return (
-    <StepForm slug={slug}>
-      <p className="pb-6 text-text-muted">ยังไม่มีเนื้อหา (รอทำ UI ตาม Figma)</p>
-    </StepForm>
   );
 }
 

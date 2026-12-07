@@ -8,10 +8,11 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
-import { Checkbox, FileUpload, Input, Select } from "@/components/ui";
+import { Checkbox, Input, Select } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { PROVINCE_OPTIONS } from "@/lib/data/provinces";
 import { Field } from "./Field";
+import { UploadController } from "./UploadController";
 
 /** ฟิลด์ที่อยู่ที่คัดลอกได้ (ไม่รวมไฟล์และ sameAs) */
 const ADDRESS_KEYS = ["houseNo", "moo", "subdistrict", "district", "province", "postcode"] as const;
@@ -38,6 +39,11 @@ export type AddressGroupProps<T extends FieldValues> = {
   showSameAs?: boolean;
   /** path ของที่อยู่ต้นทาง (ใช้คู่กับ showSameAs) เช่น "houseRegAddress" */
   sameAsSource?: FieldPath<T>;
+  /**
+   * ติ๊ก sameAs แล้ว: false (ตั้งต้น) = ซ่อนช่องและแสดงสรุปที่อยู่ · true = แสดงช่องที่คัดลอกมาแบบแก้ไม่ได้
+   * (ช่องแนบสำเนาทะเบียนบ้านยังแสดงและบังคับ) ใช้กับที่อยู่บิดา/มารดา "ใช้ที่อยู่เดียวกับนักเรียน"
+   */
+  sameAsReadOnly?: boolean;
   /** ข้อความของ checkbox (ตั้งต้น "ใช้ที่อยู่เดียวกับทะเบียนบ้าน") */
   sameAsLabel?: ReactNode;
   /** หัวข้อของกลุ่ม (แสดงเป็น legend) */
@@ -57,6 +63,7 @@ export function AddressGroup<T extends FieldValues>({
   withUpload = false,
   showSameAs = false,
   sameAsSource,
+  sameAsReadOnly = false,
   sameAsLabel = "ใช้ที่อยู่เดียวกับทะเบียนบ้าน",
   legend,
   id,
@@ -76,7 +83,9 @@ export function AddressGroup<T extends FieldValues>({
   } satisfies Record<AddressKey, unknown>;
 
   const sameAs = Boolean(useWatch({ control, name: path("sameAs") }));
-  const hidden = Boolean(showSameAs && sameAsSource && sameAs);
+  const synced = Boolean(showSameAs && sameAsSource && sameAs);
+  const hidden = synced && !sameAsReadOnly;
+  const locked = synced && sameAsReadOnly;
 
   const applyAddress = (source: AddressFields | undefined) => {
     for (const key of ADDRESS_KEYS) fields[key].field.onChange(source?.[key] ?? "");
@@ -99,6 +108,7 @@ export function AddressGroup<T extends FieldValues>({
             value={(field.value as string | undefined) ?? ""}
             onChange={field.onChange}
             onBlur={field.onBlur}
+            readOnly={locked}
             inputMode={opts.inputMode}
             maxLength={opts.maxLength}
             autoComplete={opts.autoComplete}
@@ -144,6 +154,7 @@ export function AddressGroup<T extends FieldValues>({
                   name={province.field.name}
                   options={PROVINCE_OPTIONS}
                   searchable
+                  disabled={locked}
                   value={(province.field.value as string | undefined) ?? ""}
                   onChange={province.field.onChange}
                   onBlur={province.field.onBlur}
@@ -236,7 +247,7 @@ function AddressSummary<T extends FieldValues>({
   );
 }
 
-/** ช่องแนบสำเนาทะเบียนบ้าน (บังคับ) */
+/** ช่องแนบสำเนาทะเบียนบ้าน (บังคับ) · ใต้ <FileUploadProvider> อัปโหลดทันทีและเก็บ FileRef */
 function HouseRegUpload<T extends FieldValues>({
   control,
   name,
@@ -246,20 +257,10 @@ function HouseRegUpload<T extends FieldValues>({
   name: FieldPath<T>;
   id: string;
 }) {
-  const { field, fieldState } = useController({ control, name });
+  const { fieldState } = useController({ control, name });
   return (
     <Field id={id} label="สำเนาทะเบียนบ้าน" required error={fieldState.error?.message}>
-      {(p) => (
-        <FileUpload
-          {...p}
-          ref={field.ref}
-          value={field.value ?? null}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          accept=".jpg,.jpeg,.png,.pdf"
-          maxSizeMB={5}
-        />
-      )}
+      {(p) => <UploadController {...p} control={control} name={name} accept=".jpg,.jpeg,.png,.pdf" maxSizeMB={5} />}
     </Field>
   );
 }

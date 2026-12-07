@@ -13,10 +13,12 @@ import {
   RadioGroup,
   Select,
   type RadioOption,
+  type RadioVariant,
   type SelectOption,
 } from "@/components/ui";
 import { OTHER_LABEL, OTHER_VALUE } from "@/lib/data/prefixes";
-import { Field, type FieldWidth } from "./Field";
+import { Field, type FieldProps, type FieldWidth } from "./Field";
+import { FormRow } from "./FormRow";
 
 type WithOtherBaseProps<T extends FieldValues> = {
   /** control จาก useForm() */
@@ -35,15 +37,25 @@ type WithOtherBaseProps<T extends FieldValues> = {
   /** ข้อความตัวเลือกอื่นๆ (ตั้งต้น "อื่นๆ (ระบุ)") value คงที่เป็น "other" เสมอ */
   otherLabel?: string;
   width?: FieldWidth;
+  /** ตำแหน่งป้าย: "top" = Field ป้ายบน (ตั้งต้น) · "side" = FormRow ป้ายซ้าย (width ไม่มีผล) */
+  labelPosition?: "top" | "side";
+  /** เรียกหลังผู้ใช้เลือกตัวเลือก (เช่น เติมค่าช่องอื่นให้อัตโนมัติ) */
+  onValueChange?: (value: string) => void;
   id?: string;
   className?: string;
 };
+
+/** ป้ายบน (Field) หรือป้ายซ้าย (FormRow) */
+function LabelledControl({ side, width, ...props }: FieldProps & { side: boolean }) {
+  return side ? <FormRow {...props} /> : <Field {...props} width={width} />;
+}
 
 /** state ร่วมของตัวเลือก + ช่องระบุ: เปลี่ยนไปค่าอื่นแล้วล้างช่องระบุ */
 function useWithOther<T extends FieldValues>(
   control: Control<T>,
   name: FieldPath<T>,
   otherName: FieldPath<T>,
+  onValueChange?: (value: string) => void,
 ) {
   const main = useController({ control, name });
   const other = useController({ control, name: otherName });
@@ -51,6 +63,7 @@ function useWithOther<T extends FieldValues>(
   const change = (next: string) => {
     main.field.onChange(next);
     if (next !== OTHER_VALUE) other.field.onChange("");
+    onValueChange?.(next);
   };
   return { main, other, value, change, isOther: value === OTHER_VALUE };
 }
@@ -116,14 +129,17 @@ export function SelectWithOther<T extends FieldValues>({
   otherPlaceholder = "โปรดระบุ",
   otherLabel = OTHER_LABEL,
   width,
+  labelPosition = "top",
+  onValueChange,
   id,
   className,
 }: SelectWithOtherProps<T>) {
-  const { main, other, value, change, isOther } = useWithOther(control, name, otherName);
+  const { main, other, value, change, isOther } = useWithOther(control, name, otherName, onValueChange);
   const allOptions = [...options, { value: OTHER_VALUE, label: otherLabel }];
 
   return (
-    <Field
+    <LabelledControl
+      side={labelPosition === "side"}
       label={label}
       required={required}
       helper={helper}
@@ -156,7 +172,7 @@ export function SelectWithOther<T extends FieldValues>({
           )}
         </>
       )}
-    </Field>
+    </LabelledControl>
   );
 }
 
@@ -164,6 +180,8 @@ export type RadioWithOtherProps<T extends FieldValues> = WithOtherBaseProps<T> &
   /** ตัวเลือก (ไม่ต้องใส่ "อื่นๆ" เพิ่มเองจะต่อท้ายให้) */
   options: readonly RadioOption[];
   layout?: "inline" | "stacked";
+  /** หน้าตาของตัวเลือก (ตั้งต้น "plain") */
+  variant?: RadioVariant;
 };
 
 /** RadioGroup ที่มีตัวเลือก "อื่นๆ (ระบุ)" ต่อท้าย (แพทเทิร์นเดียวกับ SelectWithOther) */
@@ -176,17 +194,21 @@ export function RadioWithOther<T extends FieldValues>({
   helper,
   options,
   layout,
+  variant,
   otherPlaceholder = "โปรดระบุ",
   otherLabel = OTHER_LABEL,
   width,
+  labelPosition = "top",
+  onValueChange,
   id,
   className,
 }: RadioWithOtherProps<T>) {
-  const { main, other, value, change, isOther } = useWithOther(control, name, otherName);
+  const { main, other, value, change, isOther } = useWithOther(control, name, otherName, onValueChange);
   const allOptions = [...options, { value: OTHER_VALUE, label: otherLabel }];
 
   return (
-    <Field
+    <LabelledControl
+      side={labelPosition === "side"}
       label={label}
       required={required}
       helper={helper}
@@ -203,6 +225,7 @@ export function RadioWithOther<T extends FieldValues>({
             name={main.field.name}
             options={allOptions}
             layout={layout}
+            variant={variant}
             value={value}
             onChange={change}
             onBlur={main.field.onBlur}
@@ -218,6 +241,6 @@ export function RadioWithOther<T extends FieldValues>({
           )}
         </>
       )}
-    </Field>
+    </LabelledControl>
   );
 }

@@ -1,14 +1,28 @@
 /**
  * แปลงค่าฟอร์มสมัคร (react-hook-form) เป็นข้อมูลที่ส่ง backend
  * - ที่อยู่ติดต่อส่งครบทุกช่องเสมอ: ติ๊ก "ใช้ที่อยู่เดียวกับทะเบียนบ้าน" = ใช้ค่าจากทะเบียนบ้าน + contactSameAsRegistered
- * - แยก houseRegFile ออกจากที่อยู่
+ * - ที่อยู่บิดา/มารดา: ติ๊ก "ใช้ที่อยู่เดียวกับนักเรียน" = ใช้ที่อยู่ตามทะเบียนบ้านของนักเรียน + sameAddressAsStudent
+ * - แยก houseRegFile ออกจากที่อยู่ · ตัดขีดออกจากเลขบัตรและเบอร์โทร
  */
-import type { ApplicationForm, ApplicationPayload } from "@/types/application";
+import type { Address, ApplicationForm, ApplicationPayload, Person, PersonPayload } from "@/types/application";
 import { contactAddressPayload, toAddressPayload } from "./address";
 import { unmask } from "./mask";
 
+function personPayload(person: Person, studentAddress: Address): PersonPayload {
+  const { address, ...rest } = person;
+  return {
+    ...rest,
+    idCard: unmask(person.idCard),
+    phone: unmask(person.phone),
+    address: toAddressPayload(address.sameAs ? studentAddress : address),
+    houseRegFile: address.houseRegFile,
+    sameAddressAsStudent: address.sameAs,
+  };
+}
+
 export function toApplicationPayload(form: ApplicationForm): ApplicationPayload {
   const { registeredAddress, contactAddress, ...student } = form.student;
+  const { father, mother, guardian, ...family } = form.family;
   return {
     ...form,
     student: {
@@ -19,19 +33,10 @@ export function toApplicationPayload(form: ApplicationForm): ApplicationPayload 
       ...contactAddressPayload(contactAddress, registeredAddress),
     },
     family: {
-      ...form.family,
-      father: { ...form.family.father, idCard: unmask(form.family.father.idCard), phone: unmask(form.family.father.phone) },
-      mother: { ...form.family.mother, idCard: unmask(form.family.mother.idCard), phone: unmask(form.family.mother.phone) },
-      guardian: form.family.guardian.person
-        ? {
-            ...form.family.guardian,
-            person: {
-              ...form.family.guardian.person,
-              idCard: unmask(form.family.guardian.person.idCard),
-              phone: unmask(form.family.guardian.person.phone),
-            },
-          }
-        : form.family.guardian,
+      ...family,
+      father: personPayload(father, registeredAddress),
+      mother: personPayload(mother, registeredAddress),
+      guardian: { ...guardian, phone: unmask(guardian.phone) },
     },
   };
 }

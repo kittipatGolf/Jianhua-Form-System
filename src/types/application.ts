@@ -1,8 +1,8 @@
 /**
  * โครงข้อมูลใบสมัคร
  *
- * S03 (general) และ S09 (other) เทียบกับ Figma แล้ว (node 68:729, 68:5399)
- * TODO(figma): S04 (student) และ S05 (family) ยังเป็นร่างจาก spec ให้ปรับตอนทำ UI ของขั้นนั้น
+ * เทียบกับ Figma แล้วทุกขั้น: S03 general (68:729) · S04 student (67:3029)
+ * S05 family (137:6314 · บิดา/มารดาเสียชีวิต 82:10066) · S09 other (68:5399)
  */
 import type { FileRef } from "./file";
 
@@ -26,6 +26,12 @@ export type RegisteredAddressValue = Address & { houseRegFile: FileRef | null };
 /** ที่อยู่ติดต่อในฟอร์ม (AddressGroup showSameAs) · sameAs = ใช้ที่อยู่เดียวกับทะเบียนบ้าน */
 export type ContactAddressValue = Address & { sameAs: boolean };
 
+/**
+ * ที่อยู่ตามทะเบียนบ้านของบิดา/มารดา (AddressGroup withUpload + showSameAs แบบ readOnly)
+ * sameAs = ใช้ที่อยู่เดียวกับนักเรียน: คัดลอกที่อยู่มาและแก้ไม่ได้ แต่ยังต้องแนบสำเนาทะเบียนบ้าน
+ */
+export type ParentAddressValue = RegisteredAddressValue & { sameAs: boolean };
+
 /** ชื่อ-นามสกุล (ตรงกับ NameGroup) prefix = "other" แล้วใช้ prefixOther */
 export type PersonName = {
   prefix: string;
@@ -33,6 +39,9 @@ export type PersonName = {
   firstName: string;
   lastName: string;
 };
+
+/** คำตอบ ใช่/ไม่ (ConditionalUpload) */
+export type YesNo = "yes" | "no";
 
 /** ลายมือชื่อ (ตรงกับ SignatureField) */
 export type SignatureValue = { mode: "draw"; dataUrl: string } | { mode: "typed"; text: string };
@@ -42,47 +51,73 @@ export type GradeLevel = "pre-kindergarten" | "kindergarten" | "primary" | "seco
 
 /* ---------- บุคคล ---------- */
 
-/** บิดา / มารดา */
+/** สถานภาพของบิดา/มารดา: มีชีวิตอยู่ / เสียชีวิต / อื่นๆ (ระบุใน lifeStatusOther) */
+export type LifeStatus = "alive" | "deceased" | "other";
+
+/** บิดา / มารดา (PersonSection) */
 export type Person = {
   name: PersonName;
-  /** เลขประจำตัวประชาชน 13 หลัก (ไม่มีขีด) */
+  /** เลขประจำตัวประชาชน 13 หลัก (ในฟอร์มมีขีด ตอนส่ง backend ตัดขีด) */
   idCard: string;
+  /** สำเนาบัตรประจำตัวประชาชน */
+  idCardFile: FileRef | null;
+  ethnicity: string;
+  ethnicityOther: string;
   nationality: string;
-  nationalityOther?: string;
+  nationalityOther: string;
   religion: string;
-  religionOther?: string;
+  religionOther: string;
+  lifeStatus: LifeStatus | "";
+  lifeStatusOther: string;
+  /** อาชีพ · รายได้ · เบอร์โทร: บังคับ ยกเว้นเมื่อ lifeStatus = "deceased" */
   occupation: string;
-  workplace: string;
   /** value จากตัวเลือก "รายได้ต่อปี" */
   annualIncome: string;
-  /** เบอร์มือถือ 10 หลัก (ไม่มีขีด) */
+  /** เบอร์มือถือ 10 หลัก (ในฟอร์มมีขีด ตอนส่ง backend ตัดขีด) */
+  phone: string;
+  /** ที่อยู่ตามทะเบียนบ้าน + สำเนาทะเบียนบ้าน */
+  address: ParentAddressValue;
+};
+
+/** ผู้ปกครองเกี่ยวข้องกับนักเรียนในฐานะ: บิดา / มารดา / อื่นๆ (ระบุใน relationOther) */
+export type GuardianRelation = "father" | "mother" | "other";
+
+/** ผู้ปกครอง: เลือกบิดาหรือมารดาแล้วระบบเติมชื่อและเบอร์ให้ (แก้ได้) */
+export type Guardian = {
+  name: PersonName;
+  relation: GuardianRelation | "";
+  relationOther: string;
+  /** เบอร์มือถือ 10 หลัก (ในฟอร์มมีขีด ตอนส่ง backend ตัดขีด) */
   phone: string;
 };
 
-/** ผู้ปกครอง: เป็นบิดา มารดา หรือบุคคลอื่น (กรอก person เฉพาะ "other") */
-export type Guardian = {
-  type: "father" | "mother" | "other";
-  /** ความเกี่ยวข้องกับนักเรียน (เฉพาะ type = "other") */
-  relation?: string;
-  person?: Person;
-};
-
 export type Student = {
+  /** รูปชุดนักเรียน 1 นิ้ว */
+  photo: FileRef | null;
   name: PersonName;
-  /** เลขประจำตัวประชาชน 13 หลัก (ไม่มีขีด) */
-  idCard: string;
   /** วันเกิด ISO "YYYY-MM-DD" (ค.ศ.) */
   birthDate: string;
   bloodType: string;
-  ethnicity: string;
-  ethnicityOther?: string;
-  nationality: string;
-  nationalityOther?: string;
-  religion: string;
-  religionOther?: string;
-  photo: FileRef | null;
+  /** โรคประจำตัว (ไม่บังคับ) */
+  medicalConditions: string;
+  /** เลขประจำตัวประชาชน 13 หลัก (ในฟอร์มมีขีด ตอนส่ง backend ตัดขีด) */
+  idCard: string;
+  /** มีบัตรประจำตัวประชาชนหรือไม่ · "yes" ต้องแนบ idCardFile */
+  hasIdCard: YesNo | "";
+  idCardFile: FileRef | null;
+  /** สำเนาสูติบัตร */
+  birthCertFile: FileRef | null;
   registeredAddress: RegisteredAddressValue;
   contactAddress: ContactAddressValue;
+  ethnicity: string;
+  ethnicityOther: string;
+  nationality: string;
+  nationalityOther: string;
+  religion: string;
+  religionOther: string;
+  /** เคยเปลี่ยนชื่อ-นามสกุลหรือไม่ · "yes" ต้องแนบ nameChangeFile */
+  hasNameChange: YesNo | "";
+  nameChangeFile: FileRef | null;
 };
 
 /* ---------- ฟอร์มแยกตามขั้น ---------- */
@@ -99,13 +134,12 @@ export type GeneralSection = {
 /** S04 ข้อมูลนักเรียน */
 export type StudentSection = Student;
 
-/** S05 ข้อมูลครอบครัว */
+/** S05 ข้อมูลบิดา มารดา และผู้ปกครอง */
 export type FamilySection = {
-  father: Person;
-  mother: Person;
   /** value จากตัวเลือก "สถานภาพปัจจุบันของบิดา-มารดา" */
   parentsStatus: string;
-  parentsStatusOther?: string;
+  father: Person;
+  mother: Person;
   guardian: Guardian;
 };
 
@@ -141,7 +175,22 @@ export type StudentPayload = Omit<Student, "registeredAddress" | "contactAddress
   contactSameAsRegistered: boolean;
 };
 
-export type ApplicationPayload = Omit<ApplicationForm, "student"> & { student: StudentPayload };
+/** บิดา/มารดาในรูปที่ส่ง backend: ที่อยู่แยกจากไฟล์ + flag sameAddressAsStudent */
+export type PersonPayload = Omit<Person, "address"> & {
+  address: Address;
+  houseRegFile: FileRef | null;
+  sameAddressAsStudent: boolean;
+};
+
+export type FamilyPayload = Omit<FamilySection, "father" | "mother"> & {
+  father: PersonPayload;
+  mother: PersonPayload;
+};
+
+export type ApplicationPayload = Omit<ApplicationForm, "student" | "family"> & {
+  student: StudentPayload;
+  family: FamilyPayload;
+};
 
 /* ---------- ใบสมัครที่บันทึกแล้ว ---------- */
 

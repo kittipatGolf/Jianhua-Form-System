@@ -2,8 +2,22 @@
  * ตรวจไฟล์ฝั่ง client (ชนิด + ขนาด) ใช้ร่วมกันระหว่าง FileUpload, PhotoUpload1in และ zod schema
  */
 
+import type { FileRef } from "@/types/file";
+
 /** ไฟล์ที่อัปโหลดไว้แล้วบน server */
 export type UploadedFile = { name: string; url: string; size?: number };
+
+/** ค่าที่ api.uploadFile() คืนมา (ฟอร์มและร่างเก็บค่านี้ ไม่เก็บ File) */
+export function isFileRef(v: unknown): v is FileRef {
+  return (
+    typeof v === "object" &&
+    v !== null &&
+    typeof (v as FileRef).id === "string" &&
+    typeof (v as FileRef).name === "string" &&
+    typeof (v as FileRef).size === "number" &&
+    typeof (v as FileRef).mime === "string"
+  );
+}
 
 export const isUploadedFile = (v: unknown): v is UploadedFile =>
   typeof v === "object" && v !== null && "url" in v && "name" in v;

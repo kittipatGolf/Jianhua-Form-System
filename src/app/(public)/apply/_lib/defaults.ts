@@ -1,4 +1,4 @@
-import type { Address, ApplicationForm, Person } from "@/types/application";
+import type { Address, ApplicationForm, Person, PersonName } from "@/types/application";
 
 const emptyAddress = (): Address => ({
   houseNo: "",
@@ -9,17 +9,24 @@ const emptyAddress = (): Address => ({
   postcode: "",
 });
 
+const emptyName = (): PersonName => ({ prefix: "", prefixOther: "", firstName: "", lastName: "" });
+
 const emptyPerson = (): Person => ({
-  name: { prefix: "", prefixOther: "", firstName: "", lastName: "" },
+  name: emptyName(),
   idCard: "",
+  idCardFile: null,
+  ethnicity: "",
+  ethnicityOther: "",
   nationality: "",
   nationalityOther: "",
   religion: "",
   religionOther: "",
+  lifeStatus: "",
+  lifeStatusOther: "",
   occupation: "",
-  workplace: "",
   annualIncome: "",
   phone: "",
+  address: { ...emptyAddress(), houseRegFile: null, sameAs: false },
 });
 
 /** ค่าเริ่มต้นของฟอร์มสมัคร (ทุกช่องว่าง) */
@@ -27,26 +34,31 @@ export function emptyApplicationForm(): ApplicationForm {
   return {
     general: { gradeLevel: "", grade: "", applicationDate: "" },
     student: {
-      name: { prefix: "", prefixOther: "", firstName: "", lastName: "" },
-      idCard: "",
+      photo: null,
+      name: emptyName(),
       birthDate: "",
       bloodType: "",
+      medicalConditions: "",
+      idCard: "",
+      hasIdCard: "",
+      idCardFile: null,
+      birthCertFile: null,
+      registeredAddress: { ...emptyAddress(), houseRegFile: null },
+      contactAddress: { ...emptyAddress(), sameAs: false },
       ethnicity: "",
       ethnicityOther: "",
       nationality: "",
       nationalityOther: "",
       religion: "",
       religionOther: "",
-      photo: null,
-      registeredAddress: { ...emptyAddress(), houseRegFile: null },
-      contactAddress: { ...emptyAddress(), sameAs: false },
+      hasNameChange: "",
+      nameChangeFile: null,
     },
     family: {
+      parentsStatus: "",
       father: emptyPerson(),
       mother: emptyPerson(),
-      parentsStatus: "",
-      parentsStatusOther: "",
-      guardian: { type: "father" },
+      guardian: { name: emptyName(), relation: "", relationOther: "", phone: "" },
     },
     other: { tuitionReimbursement: "", studentType: "" },
   };
