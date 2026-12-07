@@ -4,7 +4,6 @@
 import { toApplicationRow } from "@/lib/admin/application-row";
 import { awaitsHandover } from "@/lib/admin/handover";
 import { messages } from "@/lib/validation/messages";
-import { rounds } from "@/mock/data/rounds";
 import { delay, readApplications } from "@/mock/db";
 import type {
   AdminCounts,
@@ -16,6 +15,7 @@ import type {
   DateRangeFilter,
 } from "@/types/admin";
 import type { Application, GradeLevel } from "@/types/application";
+import { readLocalRounds } from "../admin/rounds.local";
 import { ApiError } from "../errors";
 
 const DAY = 86_400_000;
@@ -63,7 +63,7 @@ export async function getDashboard(yearBE: number): Promise<AdminDashboard> {
       a.grade.localeCompare(b.grade, "th", { numeric: true }),
   );
 
-  const round = rounds.find((r) => r.year === yearBE);
+  const round = readLocalRounds().find((r) => r.year === yearBE);
   return {
     year: yearBE,
     round: round ? { ...round } : null,

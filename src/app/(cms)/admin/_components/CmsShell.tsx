@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
 import type { AdminCounts, AdminUser } from "@/types/admin";
 import type { AdmissionRound } from "@/types/round";
-import { ADMIN_ROLE_LABEL, ADMIN_ROUTES } from "@/lib/admin/routes";
+import { ADMIN_ROLE_LABEL, ADMIN_ROUTES, adminRoundHref, getAdminRoundYear } from "@/lib/admin/routes";
 import { content } from "@/lib/content";
 import { messages } from "@/lib/validation/messages";
 import { errorMessage, getAdminCounts, getMe, getRounds, logout } from "@/api";
@@ -25,11 +25,14 @@ export function CmsShell({ children }: { children: ReactNode }) {
   const toast = useToast();
   const [user, setUser] = useState<AdminUser>();
   const [rounds, setRounds] = useState<AdmissionRound[]>([]);
-  const [year, setYear] = useState<number>(admission.academicYearBE);
+  const [selectedYear, setYear] = useState<number>(admission.academicYearBE);
+  const [roundsVersion, refreshRounds] = useReducer((version: number) => version + 1, 0);
   const [counts, setCounts] = useState<AdminCounts>();
   const [countsVersion, refreshCounts] = useReducer((version: number) => version + 1, 0);
   const [loggingOut, setLoggingOut] = useState(false);
   const [crumb, setCrumb] = useState<string | null>(null);
+  const detailYear = getAdminRoundYear(pathname);
+  const year = detailYear ?? (rounds.length && !rounds.some((r) => r.year === selectedYear) ? rounds[0].year : selectedYear);
 
   // ผู้ใช้ปัจจุบัน · session หมดอายุ → หน้าเข้าสู่ระบบ
   useEffect(() => {
@@ -60,7 +63,7 @@ export function CmsShell({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [roundsVersion]);
 
   // ตัวเลขบนเมนู: โหลดใหม่เมื่อเปลี่ยนปี เปลี่ยนหน้า หรือบันทึกงานในหน้าเดิม
   useEffect(() => {
@@ -87,14 +90,14 @@ export function CmsShell({ children }: { children: ReactNode }) {
     }
   };
 
-  const yearOptions = (rounds.length > 0 ? rounds.map((r) => r.year) : [year]).map((y) => ({
+  const yearOptions = [...new Set([...(rounds.length > 0 ? rounds.map((r) => r.year) : []), year])].map((y) => ({
     value: String(y),
     label: cms.yearOption(y),
   }));
   const round = rounds.find((r) => r.year === year);
   const context = useMemo<CmsContextValue>(
-    () => ({ user, year, refreshCounts, setCrumb }),
-    [user, year, refreshCounts],
+    () => ({ user, year, refreshCounts, refreshRounds, setCrumb }),
+    [user, year, refreshCounts, refreshRounds],
   );
 
   return (
@@ -113,7 +116,7 @@ export function CmsShell({ children }: { children: ReactNode }) {
         }
         topBar={
           <CmsTopBar
-            breadcrumb={buildBreadcrumb(pathname, crumb)}
+            breadcrumb={buildBreadcrumb(pathname, detailYear ? cms.yearOption(detailYear) : crumb)}
             actions={
               <>
                 <div className="w-56">
@@ -122,10 +125,14 @@ export function CmsShell({ children }: { children: ReactNode }) {
                     iconLeft="calendar"
                     options={yearOptions}
                     value={String(year)}
-                    onChange={(value) => setYear(Number(value))}
+                    onChange={(value) => {
+                      const nextYear = Number(value);
+                      if (detailYear) router.push(adminRoundHref(nextYear));
+                      else setYear(nextYear);
+                    }}
                   />
                 </div>
-                {round && <StatusBadge status={round.isOpen ? "round-open" : "round-closed"} />}
+                {round && <StatusBadge status={round.state ?? (round.isOpen ? "round-open" : "round-closed")} />}
               </>
             }
           />

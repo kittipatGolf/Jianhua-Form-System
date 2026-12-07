@@ -44,3 +44,13 @@ export function adminApplicationHref(id: string, tab?: ApplicationTab): string {
   const path = `${ADMIN_ROUTES.applications}/${encodeURIComponent(id)}`;
   return tab && tab !== "info" ? `${path}?tab=${tab}` : path;
 }
+
+export function adminRoundHref(year: number): string {
+  return `${ADMIN_ROUTES.rounds}/${year}`;
+}
+
+export function getAdminRoundYear(pathname: string): number | undefined {
+  if (!isUnder(pathname, ADMIN_ROUTES.rounds)) return undefined;
+  const match = /^(\d{4})$/.exec(pathname.slice(ADMIN_ROUTES.rounds.length + 1));
+  return match ? Number(match[1]) : undefined;
+}

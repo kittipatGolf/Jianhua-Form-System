@@ -10,6 +10,8 @@ export type CmsContextValue = {
   year: number;
   /** โหลดตัวเลข Sidebar ใหม่หลังบันทึกงานในหน้าเดิม */
   refreshCounts: () => void;
+  /** โหลดรายการและสถานะรอบใน TopBar ใหม่ */
+  refreshRounds: () => void;
   /**
    * ชื่อหน้าย่อยท้าย breadcrumb เช่น เลขที่ใบสมัครในหน้ารายละเอียด (null = "…")
    * หน้าที่ตั้งค่าต้องล้างเป็น null ตอน unmount

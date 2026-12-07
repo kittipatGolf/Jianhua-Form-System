@@ -1,9 +1,9 @@
 import { toApplicationPayload } from "@/lib/application-payload";
 import { content } from "@/lib/content";
 import { messages } from "@/lib/validation/messages";
-import { rounds } from "@/mock/data/rounds";
 import { delay, newId, nextApplicationNo, readApplications, writeApplications } from "@/mock/db";
 import type { Application, ApplicationForm, FileRef } from "@/types/application";
+import { readLocalRounds } from "../admin/rounds.local";
 import { ApiError } from "../errors";
 
 /** mock: ไม่ได้อัปโหลดจริง ใช้ blob: URL ซึ่งใช้ได้เฉพาะแท็บนี้ */
@@ -21,7 +21,7 @@ export async function uploadFile(file: File): Promise<FileRef> {
 export async function submitApplication(form: ApplicationForm): Promise<{ id: string; no: string }> {
   await delay();
   const year = content.admission.academicYearBE;
-  if (!rounds.find((r) => r.year === year)?.isOpen) {
+  if (!readLocalRounds().find((r) => r.year === year)?.isOpen) {
     throw new ApiError({ code: "ROUND_CLOSED", message: messages.apiRoundClosed });
   }
   const list = readApplications();
