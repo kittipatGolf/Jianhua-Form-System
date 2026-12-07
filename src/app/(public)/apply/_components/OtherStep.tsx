@@ -1,23 +1,13 @@
 "use client";
 
 import { Controller, useFormState } from "react-hook-form";
-import type { StudentType, TuitionReimbursement } from "@/types/application";
 import { content } from "@/lib/content";
 import { Alert, RadioGroup } from "@/components/ui";
 import { FormRow } from "@/components/form";
+import { STUDENT_TYPE_OPTIONS, TUITION_OPTIONS } from "../_lib/options";
 import { useApply } from "./ApplyProvider";
 
-const TUITION_OPTIONS: { value: TuitionReimbursement; label: string }[] = [
-  { value: "eligible", label: "เบิกได้" },
-  { value: "ineligible", label: "เบิกไม่ได้" },
-];
-
-const STUDENT_TYPE_OPTIONS: { value: StudentType; label: string }[] = [
-  { value: "day", label: "นักเรียนไป-กลับ" },
-  { value: "boarding", label: "นักเรียนประจำ" },
-];
-
-const { other } = content.apply;
+const { reviewAlert } = content.apply;
 
 /** S09 ขั้นที่ 4 ข้อมูลอื่นๆ (Figma 68:5399) */
 export function OtherStep() {
@@ -70,8 +60,8 @@ export function OtherStep() {
       </FormRow>
 
       <div className="pt-6 pb-8">
-        <Alert type="warning" title={other.reviewAlertTitle}>
-          {other.reviewAlertText}
+        <Alert type="warning" title={reviewAlert.title}>
+          {reviewAlert.text}
         </Alert>
       </div>
     </>

@@ -11,6 +11,7 @@ import {
   SectionCard,
   UploadController,
 } from "@/components/form";
+import { HAS_ID_CARD_LABELS, NAME_CHANGE_LABELS } from "../_lib/options";
 import { useApply } from "./ApplyProvider";
 import { OriginRow } from "./OriginRow";
 import { useFormOptions } from "./useFormOptions";
@@ -111,8 +112,8 @@ export function StudentStep() {
           name="student.hasIdCard"
           fileName="student.idCardFile"
           label="บัตรประจำตัวประชาชน"
-          yesLabel="มีบัตรประจำตัวประชาชน"
-          noLabel="ไม่มีบัตรประจำตัวประชาชน"
+          yesLabel={HAS_ID_CARD_LABELS.yes}
+          noLabel={HAS_ID_CARD_LABELS.no}
           uploadLabel="สำเนาบัตรประจำตัวประชาชน"
           labelPosition="side"
           variant="boxed"
@@ -146,8 +147,8 @@ export function StudentStep() {
           name="student.hasNameChange"
           fileName="student.nameChangeFile"
           label="นักเรียนเคยเปลี่ยนชื่อ – นามสกุลหรือไม่"
-          yesLabel="เคย"
-          noLabel="ไม่เคย"
+          yesLabel={NAME_CHANGE_LABELS.yes}
+          noLabel={NAME_CHANGE_LABELS.no}
           uploadLabel="หลักฐานการเปลี่ยนชื่อ – นามสกุล"
           labelPosition="side"
           variant="boxed"

@@ -9,6 +9,8 @@ export const APPLY_ROUTES = {
   payment: "/apply/payment",
   agreement: "/apply/agreement",
   done: "/apply/done",
+  /** หน้าพิมพ์ใบสมัคร (ชั่วคราวแทนไฟล์ PDF จาก backend) */
+  donePrint: "/apply/done/print",
 } as const;
 
 export const stepHref = (slug: ApplyStepSlug) => `/apply/${slug}`;

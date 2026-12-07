@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { content } from "@/lib/content";
 import { PostSubmitHeader } from "../_components/ApplyHeader";
-import { PaymentScreen } from "../_components/ApplyScreens";
+import { PaymentScreen } from "../_components/PaymentScreen";
 
 export const metadata: Metadata = { title: content.titles.payment };
 
