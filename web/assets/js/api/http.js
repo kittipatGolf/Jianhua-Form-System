@@ -56,6 +56,12 @@ export const submitApplication = (form) =>
 
 export const getApplication = (id) => request(`/applications/${enc(id)}`);
 
+/** TODO(backend): ยืนยัน endpoint ค้นหาใบสมัครกับ backend PHP */
+export const findApplications = ({ firstName, lastName }) => {
+  const query = new URLSearchParams({ firstName: firstName.trim(), lastName: lastName.trim() });
+  return request(`/applications/search?${query}`);
+};
+
 export const submitSlip = (applicationId, slip) =>
   request(`/applications/${enc(applicationId)}/slip`, { method: "POST", json: { fileId: slip.id } });
 

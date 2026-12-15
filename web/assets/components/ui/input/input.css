@@ -37,3 +37,6 @@
   background: var(--color-surface-muted);
   color: var(--color-text-muted);
 }
+[data-theme="cms"] .control {
+  padding-inline: 0.875rem;
+}

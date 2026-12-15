@@ -5,6 +5,7 @@
 import { h, icon } from "../../../js/lib/dom.js";
 
 const DEFAULT_DURATION = 4000;
+const CMS_DURATION = 2000;
 const FLASH_KEY = "jianhua:flash-toast";
 let container = null;
 
@@ -16,7 +17,9 @@ function getContainer() {
   return container;
 }
 
-function show({ type, message, duration = DEFAULT_DURATION }) {
+function show({ type, message, duration, actionLabel, onAction }) {
+  const isCms = document.documentElement.dataset.theme === "cms";
+  const resolvedDuration = duration ?? (isCms ? (type === "error" ? 0 : CMS_DURATION) : DEFAULT_DURATION);
   const item = h(
     "div",
     { role: type === "error" ? "alert" : "status", class: `toast toast--${type}` },
@@ -24,6 +27,9 @@ function show({ type, message, duration = DEFAULT_DURATION }) {
     h("div", { class: "toast__message" }, message),
   );
   const dismiss = () => item.remove();
+  if (actionLabel) {
+    item.append(h("button", { type: "button", class: "toast__action focus-ring", onClick: () => { onAction?.(); dismiss(); } }, actionLabel));
+  }
   item.append(
     h(
       "button",
@@ -32,7 +38,7 @@ function show({ type, message, duration = DEFAULT_DURATION }) {
     ),
   );
   getContainer().append(item);
-  setTimeout(dismiss, duration);
+  if (resolvedDuration > 0) setTimeout(dismiss, resolvedDuration);
   return dismiss;
 }
 

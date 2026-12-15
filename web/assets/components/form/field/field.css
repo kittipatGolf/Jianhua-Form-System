@@ -9,7 +9,7 @@
 }
 .label__req {
   margin-inline-start: 0.125rem;
-  color: var(--color-danger);
+  color: var(--color-required);
 }
 .label__opt {
   margin-inline-start: 0.25rem;
@@ -43,6 +43,9 @@
   gap: 0.25rem;
   width: 100%;
   min-width: 0;
+}
+[data-theme="cms"] .field {
+  gap: 0.375rem;
 }
 @media (width >= 48rem) {
   .field {

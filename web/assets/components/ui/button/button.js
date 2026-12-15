@@ -22,9 +22,13 @@ export function button({
   className,
   attrs = {},
 } = {}) {
+  if (!text && (iconLeft || iconRight) && !attrs["aria-label"]) {
+    throw new TypeError("Icon-only buttons require attrs['aria-label']");
+  }
   const classes = cx(
     "btn focus-ring",
     `btn--${variant}`,
+    size === "sm" && "btn--sm",
     size === "lg" && "btn--lg",
     fullWidth && "btn--full",
     className,
@@ -46,6 +50,11 @@ function render(el) {
     iconRight && !loading && icon(iconRight),
   );
   if (!isLink) el.disabled = Boolean(disabled || loading);
+  else {
+    el.setAttribute("aria-disabled", disabled || loading ? "true" : "false");
+    if (disabled || loading) el.setAttribute("tabindex", "-1");
+    else el.removeAttribute("tabindex");
+  }
   if (loading) el.setAttribute("aria-busy", "true");
   else el.removeAttribute("aria-busy");
 }

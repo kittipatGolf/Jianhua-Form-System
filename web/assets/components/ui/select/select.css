@@ -97,3 +97,8 @@
 .control-wrap > .control {
   padding-inline-start: 2.25rem;
 }
+[data-theme="cms"] .select__option {
+  min-height: var(--size-cms-menu-item);
+  padding-inline: 0.875rem;
+  font-size: var(--font-size-body);
+}

@@ -14,6 +14,12 @@
 .modal--sm {
   max-width: 28rem;
 }
+.modal--lg {
+  max-width: var(--size-modal-lg);
+}
+.modal--xl {
+  max-width: var(--size-modal-xl);
+}
 /* accent: เส้นบนเข้ม 4px (Figma ConfirmModal) */
 .modal--accent {
   border-top: 4px solid var(--color-inverse);
@@ -58,4 +64,40 @@
   .modal__inner {
     padding: var(--size-module-padding);
   }
+}
+
+[data-theme="cms"] .modal {
+  max-width: var(--size-modal-md);
+}
+[data-theme="cms"] .modal--sm {
+  max-width: var(--size-modal-md);
+}
+[data-theme="cms"] .modal--lg {
+  max-width: var(--size-modal-lg);
+}
+[data-theme="cms"] .modal--xl {
+  max-width: var(--size-modal-xl);
+}
+[data-theme="cms"] .modal__inner {
+  gap: 0;
+  padding: 0;
+}
+[data-theme="cms"] .modal__head {
+  padding: 1rem 1.25rem;
+}
+[data-theme="cms"] .modal__body {
+  padding: 0.25rem 1.25rem;
+}
+[data-theme="cms"] .modal__foot {
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+}
+[data-theme="cms"] .modal__heading {
+  gap: 0.25rem;
+}
+[data-theme="cms"] .modal__close {
+  width: var(--size-control-height);
+  height: var(--size-control-height);
+  margin-block: -0.5rem;
+  margin-inline-end: -0.5rem;
 }

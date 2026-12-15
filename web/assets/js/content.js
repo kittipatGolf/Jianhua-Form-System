@@ -4,6 +4,7 @@
  * ข้อความในส่วนหัว/ส่วนท้าย/หัวเรื่องเขียนไว้ใน HTML ด้วย (กันหน้ากระพริบ) และถูกเติมทับจากไฟล์นี้ตอนโหลดหน้า (components/layouts/public-layout/public-layout.js)
  */
 const YEAR = 2570;
+const CONTACT_PHONE = "034-900129";
 
 export const content = {
   school: {
@@ -44,7 +45,7 @@ export const content = {
     footerBrand: "โรงเรียนเจี้ยนหัว · Jianhua School",
     logoSrc: "/images/logo.png",
     contactLabel: "สอบถามการรับสมัคร",
-    contactPhone: "034-900129",
+    contactPhone: CONTACT_PHONE,
     website: "www.jianhua.ac.th",
     websiteUrl: "https://www.jianhua.ac.th",
   },
@@ -178,6 +179,94 @@ export const content = {
       backToDone: "กลับ",
     },
   },
+  /** S20–S21 ตรวจสอบสถานะการสมัคร */
+  status: {
+    title: "ตรวจสอบสถานะการสมัคร",
+    search: {
+      title: "ค้นหาใบสมัคร",
+      description: "กรอกชื่อและนามสกุลของนักเรียนให้ตรงกับที่กรอกในใบสมัคร",
+      firstNameLabel: "ชื่อนักเรียน",
+      firstNamePlaceholder: "เช่น สมชาย",
+      lastNameLabel: "นามสกุลนักเรียน",
+      lastNamePlaceholder: "เช่น ใจดี",
+      notFoundTitle: "ไม่พบใบสมัครของนักเรียนชื่อนี้",
+      notFoundText: (contactPhone) =>
+        `ตรวจสอบการสะกดชื่อ-นามสกุลอีกครั้ง หรือติดต่อโรงเรียน โทร ${contactPhone}`,
+    },
+    steps: {
+      registration: "การลงทะเบียน",
+      payment: "การชำระเงิน",
+      handover: "การมอบตัว",
+    },
+    frames: {
+      submitted: {
+        registration: "ส่งใบสมัครแล้ว",
+        payment: "ยังไม่ได้ชำระเงิน",
+        paymentDescription: "ชำระด้วย QR ของโรงเรียน แล้วแนบหลักฐานการชำระเงิน",
+        handover: "ยังไม่ถึงขั้นตอนนี้",
+        alertText: "ใบสมัครจะส่งให้เจ้าหน้าที่ตรวจสอบ หลังจากแนบหลักฐานการชำระเงินแล้ว",
+        action: "ชำระเงิน / แนบหลักฐาน",
+      },
+      pending: {
+        registration: "รอเจ้าหน้าที่ตรวจสอบ",
+        payment: "แนบหลักฐานแล้ว · รอตรวจสอบ",
+        handover: "ยังไม่ถึงขั้นตอนนี้",
+        alertText: "เจ้าหน้าที่กำลังตรวจสอบใบสมัครและหลักฐานการชำระเงิน กลับมาดูผลได้ที่หน้านี้",
+      },
+      rejected: {
+        registration: "รอเจ้าหน้าที่ตรวจสอบ",
+        payment: "หลักฐานไม่ถูกต้อง",
+        paymentDescription: "กรุณาแนบหลักฐานการชำระเงินใหม่",
+        handover: "ยังไม่ถึงขั้นตอนนี้",
+        alertTitle: "หลักฐานการชำระเงินไม่ถูกต้อง กรุณาแนบใหม่",
+        alertText: "ตรวจสอบว่ารูปชัดเจน เห็นยอดเงินและวันเวลาที่ชำระ",
+        action: "แนบหลักฐานใหม่",
+      },
+      contact: {
+        registration: "กรุณาติดต่อโรงเรียน",
+        payment: "แนบหลักฐานแล้ว",
+        handover: "ยังไม่ถึงขั้นตอนนี้",
+        alertTitle: "กรุณาติดต่อโรงเรียน",
+        alertText: (contactPhone) => `โทร ${contactPhone} เพื่อสอบถามรายละเอียดใบสมัคร`,
+      },
+      approved: {
+        registration: "ผ่านการตรวจสอบ",
+        payment: "ชำระเงินแล้ว",
+        handover: "รอมอบตัว",
+        handoverDescription: "กรอกแบบฟอร์มมอบตัวออนไลน์",
+        alertText: "ใบสมัครผ่านการตรวจสอบแล้ว ทำขั้นตอนมอบตัวต่อได้เลย",
+        action: "ไปมอบตัว",
+      },
+      done: {
+        registration: "ผ่านการตรวจสอบ",
+        payment: "ชำระเงินแล้ว",
+        handover: "มอบตัวแล้ว",
+        action: "ดาวน์โหลดไฟล์ PDF",
+      },
+    },
+    actions: {
+      home: "กลับหน้าแรก",
+      search: "ค้นหา",
+      back: "ย้อนกลับ",
+      backToStatus: "กลับไปหน้าตรวจสอบสถานะ",
+    },
+    payment: {
+      student: (studentName) => `นักเรียน: ${studentName}`,
+    },
+    slipSent: {
+      title: "ส่งหลักฐานการชำระเงินแล้ว",
+      statusTitle: "สถานะ: รอเจ้าหน้าที่ตรวจสอบ",
+      statusText: [
+        "เจ้าหน้าที่จะตรวจสอบใบสมัครและหลักฐานการชำระเงิน",
+        "ติดตามผลได้ที่หน้าตรวจสอบสถานะการสมัคร",
+      ],
+    },
+    handoverDone: {
+      title: "มอบตัวเรียบร้อย",
+      statusTitle: "สถานะ: มอบตัวแล้ว",
+      statusText: "ดูสถานะได้ทุกเมื่อที่หน้าตรวจสอบสถานะการสมัคร",
+    },
+  },
   /** หัวเรื่องของแต่ละหน้า */
   titles: {
     /** S02–S10 และ S13 */
@@ -186,10 +275,13 @@ export const content = {
     payment: `ชำระค่าสมัครเข้าเรียน ปีการศึกษา ${YEAR}`,
     /** S12 */
     agreement: `แบบฟอร์มมอบตัวนักเรียนโรงเรียนเจี้ยนหัว ปีการศึกษา ${YEAR} (ระบบออนไลน์)`,
+    /** S26 */
+    handoverDone: `แบบฟอร์มมอบตัวนักเรียน ปีการศึกษา ${YEAR}`,
   },
   breadcrumb: {
     home: "หน้าหลัก",
     apply: "แบบฟอร์มสมัครเข้าเรียน",
+    status: "ตรวจสอบสถานะการสมัคร",
   },
   /** ข้อความปุ่มตาม Figma */
   actions: {

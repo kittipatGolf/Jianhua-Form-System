@@ -16,6 +16,14 @@ export const stepLabel = (slug) => APPLY_STEPS.find((s) => s.slug === slug)?.lab
 /** "ขั้นที่ 2 · ข้อมูลนักเรียน" */
 export const stepTitle = (slug) => `ขั้นที่ ${stepIndex(slug) + 1} · ${stepLabel(slug)}`;
 
+/** หน้าในกลุ่มตรวจสอบสถานะ */
+export const STATUS_ROUTES = {
+  index: "/status/",
+  payment: "/status/payment.html",
+  slipSent: "/status/slip-sent.html",
+  handoverDone: "/status/handover-done.html",
+};
+
 /** หน้าในฟีเจอร์สมัคร (ไฟล์ HTML ใน /apply/) */
 export const APPLY_ROUTES = {
   prepare: "/apply/",
@@ -25,14 +33,14 @@ export const APPLY_ROUTES = {
   done: "/apply/done.html",
   /** หน้าพิมพ์ใบสมัคร (ชั่วคราวแทนไฟล์ PDF จาก backend) */
   donePrint: "/apply/print.html",
-  /** หน้าตรวจสอบสถานะ (S20) · TODO: ยังไม่มีหน้านี้ จะทำในรอบที่ 2 */
-  status: "/status/",
+  /** หน้าตรวจสอบสถานะ (S20–S21) */
+  status: STATUS_ROUTES.index,
 };
 
 export const stepHref = (slug) => `/apply/form.html?step=${slug}`;
 
-/** หน้าหลังส่งใบสมัคร: ต้องมี applicationId ใน sessionStorage */
-export const isPostSubmitPage = (page) => page === "payment" || page === "agreement" || page === "done";
+/** หน้าหลังส่งใบสมัครใน flow สมัคร: ต้องมี applicationId ใน sessionStorage */
+export const isPostSubmitPage = (page) => page === "payment" || page === "done";
 
 /**
  * ขั้นแรกที่ยังตรวจไม่ผ่าน (null = ผ่านทุกขั้น)
@@ -48,7 +56,7 @@ export function getFirstInvalidStep(values, upTo = APPLY_STEPS.length) {
 /**
  * หน้าที่ต้องพาไปแทน ถ้าเข้าหน้านี้ไม่ได้ (null = เข้าได้)
  * - ขั้นฟอร์ม / review: ทุกขั้นก่อนหน้าต้องผ่าน ไม่งั้นไปขั้นแรกที่ยังไม่ผ่าน
- * - payment / agreement / done: ต้องมี applicationId ไม่งั้นไป /apply/
+ * - payment / done: ต้องมี applicationId ไม่งั้นไป /apply/
  */
 export function guardRedirect(page, values, hasApplication) {
   if (isPostSubmitPage(page)) return hasApplication ? null : APPLY_ROUTES.prepare;
@@ -59,13 +67,11 @@ export function guardRedirect(page, values, hasApplication) {
 }
 
 /**
- * ใบสมัครที่ส่งแล้วยังค้างขั้นไหน (null = ครบแล้ว)
- * ยังไม่แนบสลิป / สลิปไม่ผ่าน → "payment" · ยังไม่มอบตัว → "agreement"
+ * ใบสมัครที่ส่งแล้วยังค้างใน flow สมัครหรือไม่ (null = ไม่ต้องพากลับเข้า flow สมัคร)
+ * ยังไม่แนบสลิป / สลิปไม่ผ่าน → "payment" · ขั้นมอบตัวเริ่มจากหน้าสถานะเท่านั้น
  */
 export function getPendingStep(app) {
-  if (app.status === "handover-done") return null;
   if (!app.slip || app.status === "submitted" || app.status === "slip-rejected") return "payment";
-  if (!app.agreement) return "agreement";
   return null;
 }
 

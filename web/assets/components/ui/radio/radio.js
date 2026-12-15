@@ -9,6 +9,7 @@ export function createRadioGroup({
   value = "",
   variant = "plain",
   layout = "inline",
+  ariaLabel,
   ariaLabelledby,
   ariaRequired,
   describedBy,
@@ -20,6 +21,7 @@ export function createRadioGroup({
   const group = h("div", {
     id,
     role: "radiogroup",
+    "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledby,
     "aria-required": ariaRequired ? "true" : undefined,
     class: "radio-group__list",
@@ -42,6 +44,7 @@ export function createRadioGroup({
         type: "radio",
         name,
         value: option.value,
+        disabled: option.disabled,
         class: "radio__input focus-ring",
         onChange: (e) => e.target.checked && onChange(option.value),
       });

@@ -34,6 +34,30 @@
   --color-info: #34383b;
   --color-info-bg: #f1f3f5;
 
+  /* CMS-only semantic colors. Defaults keep shared components usable outside the CMS theme. */
+  --color-secondary: #5c636a;
+  --color-secondary-bg: #f1f3f5;
+  --color-primary-dark: #c81e5b;
+  --color-success-dark: #2e7d32;
+  --color-danger-dark: #c92a2a;
+  --color-warning: #8a4b00;
+  --color-warning-dark: #8a4b00;
+  --color-info-dark: #34383b;
+  --color-navbar: #34383b;
+  --color-sidebar: #34383b;
+  --color-sidebar-sub: #212529;
+  --color-sidebar-active: #c81e5b;
+  --color-th-border: #868e96;
+  --color-stripe: #f8f9fa;
+  --color-pagination-border: #dee2e6;
+  --color-disabled: #f1f3f5;
+  --color-login-bg: #34383b;
+  --color-login-border: #dee2e6;
+  --color-login-action: #c92a2a;
+  --color-radio-card-selected: #c81e5b;
+  --color-radio-card-border: #dee2e6;
+  --color-condition-border: #dee2e6;
+
   /* ---------- ฟอนต์ ---------- */
   /* Kanit โหลดจาก assets/fonts (fonts.css) · "Kanit Fallback" ปรับ Arial ให้ขนาดใกล้ Kanit ระหว่างรอโหลด */
   --font-family-sans: Kanit, "Kanit Fallback", "Noto Sans Thai", system-ui, sans-serif;
@@ -82,6 +106,10 @@
 
   /* ช่องกรอกตัวอักษร 16px: ต่ำกว่านี้ iOS Safari จะซูมหน้าเมื่อโฟกัส */
   --font-size-input: 16px;
+  --font-size-badge: 11px;
+  --font-line-height-badge: 12px;
+  --font-size-brand: 18px;
+  --font-line-height-brand: 24px;
 
   /* ---------- ขนาด ---------- */
   --size-control-height: 44px;
@@ -95,6 +123,7 @@
 
   /* เส้นซ้ายของ Alert */
   --size-alert-accent: 4px;
+  --size-alert-icon: 18px;
 
   /* Grid ฟอร์ม: 3 คอลัมน์ gutter 24 */
   --size-grid-gutter: 24px;
@@ -128,6 +157,23 @@
   --size-bar: 10px;
   /* CMS ปุ่มเลขหน้าใน Pagination 36x36 */
   --size-page-button: 36px;
+  --size-cms-page-header: 93px;
+  --size-cms-breadcrumb: 40px;
+  --size-cms-sidebar-row: 44px;
+  --size-cms-tab: 44px;
+  --size-cms-table-head: 44px;
+  --size-cms-table-row: 56px;
+  --size-cms-badge: 20px;
+  --size-cms-badge-lg: 26px;
+  --size-cms-menu-item: 36px;
+  --size-cms-choice-row: 20px;
+  --size-menu: 220px;
+  --size-modal-md: 500px;
+  --size-modal-lg: 560px;
+  --size-modal-xl: 600px;
+  --size-cms-avatar: 34px;
+  --size-switch-thumb: 18px;
+  --size-login-control: 40px;
   /* CMS ภาพสลิป 280 (อัตราส่วน 2:3 = 280x420) · กรอบลายมือชื่อสูง 140 */
   --size-slip-preview: 280px;
   --size-slip-preview-ratio: 2 / 3;
@@ -157,6 +203,8 @@
   --radius-card: 0;
   /* วงกลม (Radio, Switch) */
   --radius-pill: 9999px;
+  --radius-chip: 6px;
+  --radius-login: 4px;
 
   /* ---------- เงา ---------- */
   --shadow-overlay: 0 12px 32px rgba(33, 38, 41, 0.16);
@@ -166,4 +214,6 @@
   --shadow-raised: 0 4px 12px rgba(33, 38, 41, 0.08);
   /* ปุ่มตอนกด (pressed) */
   --shadow-pressed: inset 0 2px 4px rgba(0, 0, 0, 0.18);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-dropdown: 0 2px 8px rgba(0, 0, 0, 0.1);
 }

@@ -93,6 +93,9 @@
 .done-skeleton {
   height: 4rem;
 }
+.status-result-wrap {
+  padding-top: 1rem;
+}
 /* ปุ่มท้ายการ์ด: มือถือเรียงลง · desktop แถวเดียวกลางการ์ด */
 .done-actions {
   display: flex;
@@ -108,6 +111,74 @@
     width: auto;
     flex-direction: row;
     justify-content: center;
+  }
+  .status-result-wrap {
+    padding-top: 3rem;
+  }
+}
+
+/* S20–S21 ตรวจสอบสถานะการสมัคร */
+.status-wrap {
+  padding: 1rem var(--size-page-margin-mobile) 0;
+}
+.status-card {
+  display: flex;
+  width: 100%;
+  max-width: 45rem;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-inline: auto;
+  padding: var(--size-module-padding-mobile);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.status-card__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.status-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.status-fields .field {
+  max-width: none;
+  gap: 0.5rem;
+}
+.status-card__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+.status-card__footer .btn,
+.status-card__action {
+  width: 100%;
+}
+.status-card__action {
+  display: flex;
+}
+@media (width >= 48rem) {
+  .status-wrap {
+    padding: 3rem 0 0;
+  }
+  .status-card {
+    padding: 3rem;
+  }
+  .status-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .status-card__footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .status-card__footer .btn,
+  .status-card__action {
+    width: auto;
   }
 }
 

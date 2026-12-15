@@ -95,3 +95,18 @@
 .radio-group > .error-text {
   margin-top: 0.25rem;
 }
+[data-theme="cms"] .radio {
+  min-height: var(--size-cms-choice-row);
+}
+[data-theme="cms"] .radio__input {
+  width: 18px;
+  height: 18px;
+  border-width: 1px;
+}
+[data-theme="cms"] .radio__dot {
+  width: 10px;
+  height: 10px;
+}
+[data-theme="cms"] .radio:has(:disabled) {
+  opacity: 0.5;
+}

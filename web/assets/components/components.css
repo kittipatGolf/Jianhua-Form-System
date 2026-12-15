@@ -35,3 +35,13 @@
 @import "./form/review-section/review-section.css";
 @import "./ui/result-state/result-state.css";
 @import "./ui/numbered-steps/numbered-steps.css";
+@import "./ui/status-steps/status-steps.css";
+@import "./ui/switch/switch.css";
+@import "./ui/radio-card/radio-card.css";
+@import "./ui/card/card.css";
+@import "./ui/dropdown-menu/dropdown-menu.css";
+@import "./ui/tabs/tabs.css";
+@import "./ui/table/table.css";
+@import "./ui/pagination/pagination.css";
+@import "./layouts/page-header/page-header.css";
+@import "./layouts/admin-layout/admin-layout.css";

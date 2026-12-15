@@ -1,4 +1,3 @@
-import { button } from "../button/button.js";
 import { cx, h, icon, keepWords } from "../../../js/lib/dom.js";
 
 /**
@@ -24,7 +23,7 @@ export function modal({
   const dialog = h("dialog", {
     role,
     "aria-labelledby": titleId,
-    class: cx("modal", size === "sm" && "modal--sm", accent && "modal--accent", className),
+    class: cx("modal", size !== "md" && `modal--${size}`, accent && "modal--accent", className),
   });
   const state = { disableBackdropClose };
 

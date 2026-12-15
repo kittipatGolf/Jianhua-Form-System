@@ -1,7 +1,7 @@
 # เว็บฝั่งผู้ปกครอง (HTML + CSS + JavaScript ธรรมดา)
 
 ย้ายจาก Next.js ใน `src/` มาเป็นไฟล์ธรรมดา ไม่ต้อง build ไม่ต้องใช้ npm
-หน้าตาและการทำงานเหมือนเดิมทุกหน้า (S01–S13 และหน้าพิมพ์) · ฝั่ง CMS (admin) ยังอยู่ใน `src/` เหมือนเดิม
+หน้าตาและการทำงานเหมือนเดิมทุกหน้า (S01–S13 และหน้าพิมพ์) · ฝั่ง CMS มีรากฐานธีม/component ใน `web/` แล้ว แต่หน้าทำงานจริงยังอยู่ใน `src/`
 
 ## วิธีเปิด
 
@@ -31,44 +31,55 @@ npx --yes http-server web -p 8000 -c-1
 | `/apply/` | S02 เตรียมเอกสาร |
 | `/apply/form.html?step=general` · `student` · `family` · `other` | S03 · S04 · S05 · S09 ขั้นฟอร์ม |
 | `/apply/review.html` | S10 ตรวจสอบก่อนบันทึก |
-| `/apply/payment.html` | S11 ชำระค่าสมัคร (QR โรงเรียน + แนบหลักฐาน · popup ชำระภายหลัง) |
-| `/apply/agreement.html` | S12 มอบตัว |
+| `/apply/payment.html` | S11 ชำระค่าสมัครใน flow สมัคร (QR โรงเรียน + แนบหลักฐาน · popup ชำระภายหลัง) |
+| `/apply/agreement.html` | S12 มอบตัว สำหรับใบสถานะ "ผ่าน รอมอบตัว" |
 | `/apply/done.html` | S13 ส่งใบสมัครแล้ว (ชำระแล้ว) · S13b (ยังไม่ชำระ) |
 | `/apply/print.html` | พิมพ์ใบสมัคร / บันทึกเป็น PDF |
-| `/status/` | S20–S21 ตรวจสอบสถานะ (ยังไม่ได้ทำ รอรอบ 2 · ตอนนี้ลิงก์จะขึ้น 404) |
+| `/status/` | S20 ค้นหาใบสมัคร · S20b ไม่พบข้อมูล · S21a–f ผลสถานะการสมัคร |
+| `/status/payment.html` | S23 ชำระเงิน/แนบหลักฐานจากหน้าสถานะ |
+| `/status/slip-sent.html` | S25 ส่งหลักฐานการชำระเงินแล้ว |
+| `/status/handover-done.html` | S26 มอบตัวเรียบร้อย |
+| `/admin/dev-ui.html` | หน้าแสดง component และโครง CMS สำหรับนักพัฒนาเท่านั้น **ไม่ต้อง deploy** |
 
-ลำดับตาม Figma flow v2: review → payment → done (ชำระแล้ว หรือกด "ชำระภายหลัง")
-ขั้นมอบตัว (agreement) ยังอยู่ แต่จะย้ายไปหลังสถานะ "ผ่าน รอมอบตัว" ในรอบ 3
+ลำดับตาม Figma flow v2:
+
+- สมัครใหม่: review → S11 payment → S13/S13b done
+- สถานะยังไม่ชำระ/หลักฐานไม่ถูกต้อง: S21a/S21c → S23 payment → S25 slip sent
+- สถานะผ่าน รอมอบตัว: S21e → S12 agreement → S26 handover done
 
 ## โครงสร้าง
 
 ```
 web/
 ├─ index.html, apply/*.html   ส่วนหัว/ส่วนท้าย/หัวเรื่องเขียนใน HTML · เนื้อหาสร้างจาก JS ของหน้า
+├─ admin/dev-ui.html          ตัวอย่างรากฐาน CMS (development only)
 ├─ images/  mock/  favicon.ico
 └─ assets/
    ├─ fonts/   Kanit (ไฟล์เดียวกับที่ next/font ใช้)
    ├─ css/
-   │  ├─ tokens.css      token สี ตัวอักษร มุมโค้ง เงา (คัดลอกจาก src/styles/tokens.css) ← แก้ธีมที่นี่
+   │  ├─ tokens.css      token ค่าเริ่มต้นของฝั่ง user + ชื่อ token กลาง
+   │  ├─ tokens-cms.css  override ธีม CMS ภายใต้ :root[data-theme="cms"]
    │  ├─ fonts.css, base.css   ฟอนต์ · reset · class ตัวอักษร (.t-h2, .t-body …) · ตัวช่วย
-   │  └─ pages.css       ระยะห่างเฉพาะหน้า + ส่วนของหน้าแรก (hero ปุ่ม กล่องรายละเอียด)
+   │  └─ pages.css, admin.css   ระยะเฉพาะหน้าฝั่ง user / CMS
    ├─ components/     1 component = 1 โฟลเดอร์ มี <ชื่อ>.js (สร้าง DOM) คู่กับ <ชื่อ>.css (หน้าตา)
    │  ├─ components.css   รวม @import CSS ของทุก component (หน้า HTML ลิงก์ไฟล์นี้ไฟล์เดียว)
    │  ├─ ui/         ชิ้นพื้นฐาน ไม่เรียก api (เทียบ src/components/ui)
    │  │              button input select date-picker radio checkbox alert badge panel skeleton
-   │  │              modal confirm-modal toast stepper copy-button result-state numbered-steps
+   │  │              modal confirm-modal toast stepper copy-button result-state numbered-steps status-steps
+   │  │              switch radio-card card dropdown-menu tabs table pagination
    │  ├─ form/       ชิ้นของฟอร์ม (เทียบ src/components/form)
    │  │              field field-groups form-sheet section-card footer-action-bar doc-checklist-item
    │  │              file-upload photo-upload signature-field bank-account-card review-section
    │  │              step-head qr-payment-card
-   │  └─ layouts/    public-layout = ส่วนหัว ส่วนท้าย หัวเรื่อง (เทียบ src/components/layouts)
+   │  └─ layouts/    public-layout · page-header และ admin-layout ของ CMS
    └─ js/
       ├─ content.js, messages.js, config.js   ข้อความตามปีการศึกษา · ข้อความ error · สลับ mock/API
       ├─ lib/          ฟังก์ชันล้วน (dom.js = ตัวช่วยสร้าง DOM · icons.js · วันที่ mask ไฟล์ ที่อยู่ storage)
       ├─ api/          index.js = ทางเข้าเดียว (mock.js ↔ http.js ตาม config.js)
       ├─ form-engine/  store ค่าฟอร์ม + ตัวผูกช่องกับ store (แทน react-hook-form)
       ├─ apply/        logic ของฟอร์มสมัคร (ขั้น ตัวตรวจ สรุป ตัวคุมหน้า)
-      └─ pages/        สคริปต์ของแต่ละหน้า (1 ไฟล์ต่อ 1 HTML)
+      ├─ admin/        route, menu และข้อความ CMS อยู่ส่วนกลาง
+      └─ pages/        สคริปต์ของแต่ละหน้า (รวม pages/admin/)
 ```
 
 ลำดับการ import: `js/lib` → `js/api` → `components/ui` → `components/form`, `components/layouts` → `form-engine` → `apply` → `pages` (ห้าม import ย้อนขึ้น เช่น `ui` ห้าม import จาก `form`)
@@ -83,6 +94,15 @@ web/
 - ลำดับ `@import` ใน `components.css` มีผลกับ CSS ที่ทับกัน ให้เพิ่มตัวใหม่ต่อท้าย เว้นแต่ตั้งใจให้ถูกตัวอื่นทับ
 - บางโฟลเดอร์มีไฟล์เดียว: `confirm-modal`, `copy-button` มีแต่ JS (ใช้ CSS ของ modal / button) · `field-groups` มีแต่ CSS (กลุ่มช่องที่ `form-engine` สร้าง)
 
+### หลักการใช้ component ใน CMS
+
+หน้า admin ต้องใส่ `data-theme="cms"` ที่ `<html>` และลิงก์ CSS ตามลำดับ `tokens.css` → `tokens-cms.css` → `fonts.css` → `base.css` → `components.css` → `admin.css`
+
+- ใช้ตัวเดิม เมื่อโครงและพฤติกรรมตรงกัน โดยให้ `tokens-cms.css` เปลี่ยนสี/ขนาด เช่น input, select, date-picker, field, radio, panel และ skeleton
+- เพิ่ม variant/option แบบไม่เปลี่ยนค่าเริ่มต้น เมื่อขาดเฉพาะสถานะ เช่น button `success|danger|light|outline-primary`/`sm`, badge solid/outline, alert primary/dismissible, checkbox indeterminate, modal 560/600 และ toast error พร้อม retry
+- สร้าง component ใหม่เฉพาะโครงหรือ interaction ที่ไม่มีของเดิม: switch, radio-card, card, dropdown-menu, tabs, table, pagination, page-header และ admin-layout
+- ข้อความ CMS อยู่ใน `assets/js/admin/content.js`; route อยู่ใน `admin/routes.js`; เมนูอยู่ใน `admin/menu.js`
+
 ## แก้อะไรที่ไหน
 
 - ข้อความตามปีการศึกษา ค่าสมัคร เลขบัญชี: `assets/js/content.js`
@@ -90,6 +110,34 @@ web/
 - สี ขนาดตัวอักษร มุมโค้ง: `assets/css/tokens.css` (ห้าม hard-code ใน CSS อื่น ใช้ `var(--…)`)
 - หน้าตาของ component ตัวใดตัวหนึ่ง: `assets/components/<กลุ่ม>/<ชื่อ>/<ชื่อ>.css`
 - ต่อ backend จริง: ตั้ง `USE_MOCK = false` ใน `assets/js/config.js` (เรียก `/api/*` ที่โดเมนเดียวกัน)
+
+## API หน้าตรวจสอบสถานะ
+
+- หน้าเว็บเรียก `findApplications({ firstName, lastName })` ผ่าน `assets/js/api/index.js`
+- mock ค้นใน `jianhua:mock:applications` จาก `application.form.student.name` โดยตัดช่องว่างหัวท้ายและไม่สนตัวพิมพ์
+- HTTP ใช้ endpoint ชั่วคราว `GET /applications/search?firstName=&lastName=` ซึ่งยังต้องยืนยันกับทีม PHP
+- ถ้าพบชื่อเดียวกันหลายใบ หน้าเว็บแสดงใบที่ `createdAt` ล่าสุด
+
+## Seed สถานะ S21a–f (โหมด mock)
+
+เปิด `/status/` แล้วเรียกใน DevTools Console:
+
+```js
+await seedStatusApplications()
+```
+
+ฟังก์ชันจะเขียนทับเฉพาะ seed ชุดเดิมและแสดงตารางชื่อที่ใช้ค้นหา:
+
+| เฟรม | ชื่อ | นามสกุล |
+| --- | --- | --- |
+| S21a | สมชาย | ยังไม่ชำระ |
+| S21b | สมหญิง | รอตรวจ |
+| S21c | สมปอง | แนบใหม่ |
+| S21d | สมพร | ติดต่อโรงเรียน |
+| S21e | สมหวัง | รอมอบตัว |
+| S21f | สมบูรณ์ | มอบตัวแล้ว |
+
+ฟังก์ชันนี้ถูกเปิดบน `window` เฉพาะเมื่อ `USE_MOCK = true` เท่านั้น
 
 ## ข้อมูลที่เก็บในเบราว์เซอร์
 

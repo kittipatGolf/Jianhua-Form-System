@@ -31,8 +31,8 @@ import { APPLY_ROUTES, emptyApplicationForm, getPendingStep, guardRedirect, isPo
 export const APPLY_SESSION_KEY = "jianhua:apply-session";
 const AUTOSAVE_DELAY = 1000;
 
-const PENDING_STEP_TEXT = { payment: "ชำระค่าสมัคร", agreement: "มอบตัว" };
-const PENDING_STEP_ROUTE = { payment: APPLY_ROUTES.payment, agreement: APPLY_ROUTES.agreement };
+const PENDING_STEP_TEXT = { payment: "ชำระค่าสมัคร" };
+const PENDING_STEP_ROUTE = { payment: APPLY_ROUTES.payment };
 
 /* ---------- สถานะข้ามหน้า ---------- */
 
@@ -51,7 +51,7 @@ export const resetApplySession = () => storageRemove("session", APPLY_SESSION_KE
 const isReload = () => performance.getEntriesByType?.("navigation")?.[0]?.type === "reload";
 
 /**
- * @param page "prepare" | slug ของขั้น | "review" | "payment" | "agreement" | "done"
+ * @param page "prepare" | slug ของขั้น | "review" | "payment" | "done"
  * @param validate ตัวตรวจของหน้า (ไม่ส่ง = ไม่ตรวจ)
  * @returns { store, ready: Promise, onDraftStatus, markSubmitted, finishApplication, flush }
  */

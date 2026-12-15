@@ -53,6 +53,14 @@
   border-radius: var(--radius-button);
   cursor: pointer;
 }
+.toast__action {
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--color-text-on-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
 @media (width >= 48rem) {
   .toaster {
     inset-inline: auto;
@@ -60,4 +68,14 @@
     align-items: flex-end;
     padding-inline: 0;
   }
+}
+[data-theme="cms"] .toaster {
+  inset: 1rem 1.5rem auto auto;
+  align-items: flex-end;
+  padding: 0;
+}
+[data-theme="cms"] .toast {
+  width: auto;
+  min-width: 20rem;
+  max-width: 28rem;
 }

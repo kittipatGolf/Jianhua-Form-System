@@ -81,14 +81,14 @@ web/                                # document root ของเว็บเซ�
 | ส่วน | สถานะ |
 | --- | --- |
 | `index.html` และ `apply/*.html` 7 หน้า | มีไฟล์ครบ 8 หน้า รวมหน้าแรก |
-| `admin/*.html` | ยังไม่มีทั้ง 11 หน้า; CMS เดิมยังอยู่ใน `src/app/(cms)/admin/` |
-| CSS กลาง | มี `css/tokens.css`, `fonts.css`, `base.css`, `pages.css` และ CSS ของแต่ละ component ใน `components/<กลุ่ม>/<ชื่อ>/` (รวมด้วย `components/components.css`); ยังไม่ได้แยก `public.css`, `admin.css`, `print.css` (CSS ตอนพิมพ์อยู่ใน `layouts/public-layout/public-layout.css`) |
+| `admin/*.html` | มี `admin/dev-ui.html` สำหรับรากฐาน CMS รอบ 1; หน้าทำงานจริง 11 หน้ายังไม่มีและ CMS เดิมยังอยู่ใน `src/app/(cms)/admin/` |
+| CSS กลาง | มี `tokens.css`, `tokens-cms.css`, `fonts.css`, `base.css`, `pages.css`, `admin.css` และ CSS ราย component; ยังไม่ได้แยก `public.css`/`print.css` (CSS ตอนพิมพ์อยู่ใน `public-layout.css`) |
 | API ผู้สมัคร | มี `api/index.js`, `http.js`, `mock.js`; ค่าเริ่มต้น `USE_MOCK = true`; endpoint PHP ยังต้องยืนยัน |
-| API และ guard ของ CMS แบบ HTML | ยังไม่มี |
+| รากฐาน CMS แบบ HTML | มีธีม `data-theme="cms"`, component พื้นฐาน, `admin-layout`, route/menu/content กลาง และ dev UI; API, guard และหน้าจริงยังไม่มี |
 | ฟอร์มจาก schema กลาง | ยังไม่มี; `apply/step-views.js` เขียน 4 ขั้นไว้ในโค้ด |
 | ชนิดช่อง 22 ชนิด | ยังไม่ครบ; CMS เดิมมีนิยาม 9 ชนิดใน `src/types/form-editor.ts` |
 | ข้อมูล `assets/data/*.json` | ยังไม่มี; ตัวเลือกบางส่วนอยู่ใน `api/mock-data.js` |
-| ฟอนต์ | ใช้ Kanit ใน `web/assets/fonts/`; หากต้องการ Noto Sans Thai ต้องตกลงเปลี่ยน token และไฟล์ฟอนต์ |
+| ฟอนต์ | ทั้งฝั่ง user และ CMS ใช้ Kanit ชุดเดียวกันใน `web/assets/fonts/` ตามข้อกำหนดเจ้าของงาน (แม้ Figma CMS ใช้ Noto Sans Thai) |
 
 ## ลำดับทำงาน
 

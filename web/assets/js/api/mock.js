@@ -117,6 +117,21 @@ export async function getApplication(id) {
   return found;
 }
 
+const normalizeName = (value) => String(value ?? "").trim().toLocaleLowerCase("th");
+
+/** ค้นด้วยชื่อและนามสกุลนักเรียนแบบตรงค่า หลังตัดช่องว่างและไม่สนตัวพิมพ์ */
+export async function findApplications({ firstName, lastName }) {
+  await delay();
+  const first = normalizeName(firstName);
+  const last = normalizeName(lastName);
+  return readApplications()
+    .filter((application) => {
+      const name = application?.form?.student?.name;
+      return normalizeName(name?.firstName) === first && normalizeName(name?.lastName) === last;
+    })
+    .map(clone);
+}
+
 function updateApplication(id, patch) {
   const list = readApplications();
   const index = list.findIndex((a) => a.id === id);
@@ -127,10 +142,117 @@ function updateApplication(id, patch) {
 
 export async function submitSlip(applicationId, slip) {
   await delay();
-  updateApplication(applicationId, (a) => ({ ...a, slip, slipAt: new Date().toISOString(), status: "slip-pending" }));
+  updateApplication(applicationId, (application) => {
+    const next = { ...application, slip, slipAt: new Date().toISOString(), status: "slip-pending" };
+    delete next.slipReview;
+    return next;
+  });
 }
 
 export async function submitAgreement(applicationId, agreement) {
   await delay();
-  updateApplication(applicationId, (a) => ({ ...a, agreement, agreementAt: new Date().toISOString() }));
+  updateApplication(applicationId, (a) => ({
+    ...a,
+    agreement,
+    agreementAt: new Date().toISOString(),
+    status: "handover-done",
+  }));
+}
+
+/* ---------- ข้อมูลตัวอย่างหน้าสถานะ (development / mock เท่านั้น) ---------- */
+
+const STATUS_SEED = "status-round2";
+const emptyAddress = () => ({ houseNo: "", moo: "", subdistrict: "", district: "", province: "", postcode: "" });
+const emptyName = () => ({ prefix: "", prefixOther: "", firstName: "", lastName: "" });
+const emptyPerson = () => ({
+  name: emptyName(),
+  idCard: "",
+  idCardFile: null,
+  ethnicity: "",
+  ethnicityOther: "",
+  nationality: "",
+  nationalityOther: "",
+  religion: "",
+  religionOther: "",
+  lifeStatus: "",
+  lifeStatusOther: "",
+  occupation: "",
+  annualIncome: "",
+  phone: "",
+  address: emptyAddress(),
+  houseRegFile: null,
+  sameAddressAsStudent: false,
+});
+
+function statusSeedForm(firstName, lastName) {
+  return {
+    general: { gradeLevel: "", grade: "", applicationDate: "" },
+    student: {
+      photo: null,
+      name: { prefix: "เด็กชาย", prefixOther: "", firstName, lastName },
+      birthDate: "",
+      bloodType: "",
+      medicalConditions: "",
+      idCard: "",
+      hasIdCard: "",
+      idCardFile: null,
+      birthCertFile: null,
+      registeredAddress: emptyAddress(),
+      houseRegFile: null,
+      contactAddress: emptyAddress(),
+      contactSameAsRegistered: false,
+      ethnicity: "",
+      ethnicityOther: "",
+      nationality: "",
+      nationalityOther: "",
+      religion: "",
+      religionOther: "",
+      hasNameChange: "",
+      nameChangeFile: null,
+    },
+    family: {
+      parentsStatus: "",
+      father: emptyPerson(),
+      mother: emptyPerson(),
+      guardian: {
+        name: { prefix: "นาย", prefixOther: "", firstName: "ผู้ปกครอง", lastName: "ตัวอย่าง" },
+        relation: "",
+        relationOther: "",
+        phone: "",
+      },
+    },
+    other: { tuitionReimbursement: "", studentType: "" },
+  };
+}
+
+const STATUS_CASES = [
+  { frame: "S21a", firstName: "สมชาย", lastName: "ยังไม่ชำระ", status: "submitted" },
+  { frame: "S21b", firstName: "สมหญิง", lastName: "รอตรวจ", status: "slip-pending", slip: true },
+  { frame: "S21c", firstName: "สมปอง", lastName: "แนบใหม่", status: "slip-rejected", slip: true },
+  { frame: "S21d", firstName: "สมพร", lastName: "ติดต่อโรงเรียน", status: "contact-school", slip: true },
+  { frame: "S21e", firstName: "สมหวัง", lastName: "รอมอบตัว", status: "slip-approved", slip: true },
+  { frame: "S21f", firstName: "สมบูรณ์", lastName: "มอบตัวแล้ว", status: "handover-done", slip: true, agreement: true },
+];
+
+/** เขียนทับเฉพาะ seed ชุดเดิม คืนรายชื่อที่ใช้ค้นหา */
+export async function seedStatusApplications() {
+  await delay(50, 100);
+  const now = Date.now();
+  const existing = readApplications().filter((application) => application.seed !== STATUS_SEED);
+  const seeded = STATUS_CASES.map((entry, index) => ({
+    id: `status-seed-${entry.frame.toLowerCase()}`,
+    no: `JH${content.admission.academicYearBE}-9${String(index + 1).padStart(5, "0")}`,
+    status: entry.status,
+    createdAt: new Date(now - index * 1000).toISOString(),
+    seed: STATUS_SEED,
+    form: statusSeedForm(entry.firstName, entry.lastName),
+    ...(entry.slip
+      ? { slip: { id: `status-slip-${index + 1}`, name: "slip-sample.jpg", size: 0, mime: "image/jpeg", url: "" } }
+      : {}),
+    ...(entry.agreement
+      ? { agreement: { guardianName: "ผู้ปกครองตัวอย่าง", signature: null, date: "" } }
+      : {}),
+  }));
+  writeApplications([...existing, ...seeded]);
+  return STATUS_CASES.map(({ frame, firstName, lastName }) => ({ frame, firstName, lastName }));
 }

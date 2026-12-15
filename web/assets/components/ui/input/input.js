@@ -3,7 +3,7 @@
  * onInput ได้ค่าที่ใส่ขีดแล้ว (ใช้ unmask() ตัดขีดก่อนส่ง backend)
  */
 import { caretAfterDigits, formatMask, maskMaxLength, unmask } from "../../../js/lib/mask.js";
-import { attr, h, uid } from "../../../js/lib/dom.js";
+import { attr, h, icon, uid } from "../../../js/lib/dom.js";
 
 export function createInput({
   id = uid("input"),
@@ -15,6 +15,8 @@ export function createInput({
   maxLength,
   autoComplete,
   readOnly = false,
+  disabled = false,
+  iconLeft,
   ariaLabel,
   ariaRequired,
   describedBy,
@@ -31,6 +33,7 @@ export function createInput({
     maxlength: maxLength ?? (mask ? maskMaxLength(mask) : undefined),
     autocomplete: autoComplete ?? (mask ? (mask === "phone" ? "tel" : "off") : undefined),
     readOnly,
+    disabled,
     class: "control focus-ring",
   });
   el.value = mask ? formatMask(value, mask) : value;
@@ -59,8 +62,9 @@ export function createInput({
   });
   el.addEventListener("blur", () => onBlur());
 
+  const root = iconLeft ? h("div", { class: "control-wrap" }, icon(iconLeft, { size: "sm" }), el) : el;
   return {
-    el,
+    el: root,
     focusEl: el,
     setValue(v) {
       const next = mask ? formatMask(v ?? "", mask) : (v ?? "");
@@ -68,6 +72,9 @@ export function createInput({
     },
     setReadOnly(v) {
       el.readOnly = v;
+    },
+    setDisabled(v) {
+      el.disabled = v;
     },
     setInvalid(v) {
       attr(el, "aria-invalid", v || undefined);
