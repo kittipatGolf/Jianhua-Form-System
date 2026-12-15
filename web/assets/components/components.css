@@ -1,0 +1,37 @@
+/*
+ * รวม CSS ของ component ทุกตัว · หน้า HTML ลิงก์ไฟล์นี้ไฟล์เดียว (หลัง tokens / fonts / base ก่อน pages)
+ * 1 component = 1 โฟลเดอร์: <ชื่อ>.js (สร้าง DOM) + <ชื่อ>.css (หน้าตา)
+ *   ui/      ชิ้นพื้นฐาน เทียบ src/components/ui
+ *   form/    ชิ้นของฟอร์ม เทียบ src/components/form
+ *   layouts/ โครงหน้า เทียบ src/components/layouts
+ * เพิ่ม component ใหม่: สร้างโฟลเดอร์แล้วเพิ่มบรรทัด @import ที่นี่ (ลืม = component ไม่มีหน้าตา)
+ */
+@import "./layouts/public-layout/public-layout.css";
+@import "./ui/button/button.css";
+@import "./ui/input/input.css";
+@import "./form/field/field.css";
+@import "./form/field-groups/field-groups.css";
+@import "./ui/select/select.css";
+@import "./ui/date-picker/date-picker.css";
+@import "./ui/radio/radio.css";
+@import "./ui/checkbox/checkbox.css";
+@import "./ui/alert/alert.css";
+@import "./ui/badge/badge.css";
+@import "./ui/panel/panel.css";
+@import "./ui/skeleton/skeleton.css";
+@import "./ui/modal/modal.css";
+@import "./ui/toast/toast.css";
+@import "./ui/stepper/stepper.css";
+@import "./form/form-sheet/form-sheet.css";
+@import "./form/section-card/section-card.css";
+@import "./form/footer-action-bar/footer-action-bar.css";
+@import "./form/doc-checklist-item/doc-checklist-item.css";
+@import "./form/file-upload/file-upload.css";
+@import "./form/photo-upload/photo-upload.css";
+@import "./form/signature-field/signature-field.css";
+@import "./form/bank-account-card/bank-account-card.css";
+@import "./form/step-head/step-head.css";
+@import "./form/qr-payment-card/qr-payment-card.css";
+@import "./form/review-section/review-section.css";
+@import "./ui/result-state/result-state.css";
+@import "./ui/numbered-steps/numbered-steps.css";

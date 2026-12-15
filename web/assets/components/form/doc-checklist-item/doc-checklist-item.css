@@ -1,0 +1,40 @@
+/*
+ * DocChecklistItem: รายการเอกสารที่ต้องเตรียม · คู่กับ doc-checklist-item.js
+ */
+.doc-list {
+  padding: 0.5rem 0 1rem;
+}
+.doc-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.doc-item > .icon {
+  color: var(--color-text-muted);
+}
+.doc-item__text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.doc-item__tag {
+  flex-shrink: 0;
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+  line-height: var(--font-line-height-label);
+}
+.doc-item__tag--required {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-text);
+}
+.doc-item__tag--optional {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}

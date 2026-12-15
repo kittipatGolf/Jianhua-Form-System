@@ -1,0 +1,70 @@
+/*
+ * QrPaymentCard: กล่องชำระเงินด้วย QR (หน้าชำระเงิน) · คู่กับ qr-payment-card.js
+ * มือถือ: การ์ด QR อยู่บน ข้อมูลอยู่ล่าง (Figma มีแต่ desktop · ระยะบนมือถือประมาณ)
+ */
+.qr-pay {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.qr-pay__card {
+  display: flex;
+  width: 100%;
+  max-width: 17.5rem;
+  flex-direction: column;
+  align-self: center;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.qr-pay__header {
+  padding: 0.625rem 1rem;
+  background: var(--color-inverse);
+  color: var(--color-text-on-primary);
+  text-align: center;
+}
+.qr-pay__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+}
+.qr-pay__qr {
+  width: 12.5rem;
+  height: 12.5rem;
+  object-fit: contain;
+}
+.qr-pay__info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.qr-pay__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.qr-pay__howto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+@media (width >= 48rem) {
+  .qr-pay {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 2rem;
+    padding: 1.5rem;
+  }
+  .qr-pay__card {
+    width: 17.5rem;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
+}

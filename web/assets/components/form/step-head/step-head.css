@@ -1,0 +1,32 @@
+/*
+ * StepHead: หัวข้อขั้นตอนแบบมีเลข (หน้าชำระเงิน) · คู่กับ step-head.js
+ */
+.step-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.5rem 0 0.75rem;
+}
+.step-head__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.step-head__no {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-inverse);
+  color: var(--color-text-on-primary);
+}
+.step-head__tag {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--color-required);
+  border-radius: var(--radius-pill);
+  color: var(--color-required);
+}

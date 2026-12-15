@@ -1,0 +1,183 @@
+/*
+ * โครงหน้าฝั่งผู้ปกครอง: ส่วนหัว · เนื้อหา · ส่วนท้าย · หัวเรื่องของหน้า · คู่กับ public-layout.js
+ * (เทียบ src/components/layouts: PageHeader, SiteFooter, PublicLayout, PageContainer, PageTitle)
+ */
+
+/* ---------- ส่วนหัว ---------- */
+.skip-link {
+  background: var(--color-surface);
+  padding: 0.5rem 1rem;
+}
+.skip-link:focus {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  z-index: 60;
+}
+
+.site-bar {
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+  padding: 0.625rem var(--size-page-margin-mobile);
+}
+.site-bar__inner,
+.site-crumbs__list,
+.site-footer__inner {
+  width: 100%;
+  max-width: var(--size-content-max);
+  margin-inline: auto;
+}
+.site-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.site-bar__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: var(--radius-button);
+}
+.site-bar__logo {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-pill);
+}
+.site-bar__names {
+  display: flex;
+  flex-direction: column;
+}
+.site-bar__tagline {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+  line-height: var(--font-line-height-label);
+}
+@media (width >= 48rem) {
+  .site-bar {
+    padding: 1rem 1.5rem;
+  }
+  .site-bar__logo {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+.site-crumbs {
+  background: var(--color-inverse);
+  color: var(--color-text-on-primary);
+  padding: 0.625rem 1.5rem;
+}
+.site-crumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+.site-crumbs__list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.site-crumbs a {
+  border-radius: var(--radius-button);
+}
+@media (hover: hover) {
+  .site-crumbs a:hover,
+  .site-footer a:hover {
+    text-decoration-line: underline;
+  }
+}
+
+/* ---------- เนื้อหา ---------- */
+.site-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+}
+
+.page-container {
+  width: 100%;
+  max-width: var(--size-content-max);
+  margin-inline: auto;
+  padding-bottom: 1.5rem;
+}
+@media (width >= 48rem) {
+  .page-container {
+    padding-inline: 1.5rem;
+    padding-bottom: 6rem;
+  }
+}
+
+.page-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  padding: 1.25rem var(--size-page-margin-mobile) 0.75rem;
+  text-align: start;
+}
+.page-title__bar {
+  width: 4rem;
+  height: 0.1875rem;
+  background: var(--color-primary);
+}
+@media (width >= 48rem) {
+  .page-title {
+    align-items: center;
+    padding: 2.5rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+}
+
+/* ---------- ส่วนท้าย ---------- */
+.site-footer {
+  background: var(--color-inverse);
+  color: var(--color-text-on-primary);
+  padding: 1.5rem var(--size-page-margin-mobile);
+}
+.site-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.site-footer__items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.25rem;
+}
+.site-footer__items > span {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.site-footer a {
+  border-radius: var(--radius-button);
+}
+@media (width >= 48rem) {
+  .site-footer {
+    padding-inline: 1.5rem;
+  }
+  .site-footer__inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+}
+
+@media print {
+  .site-header,
+  .site-footer {
+    display: none !important;
+  }
+}

@@ -1,0 +1,69 @@
+/*
+ * Alert: เส้นซ้าย 4px + ไอคอนในวงกลม · info | warning | error | success · คู่กับ alert.js
+ */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem 1.5rem 1rem 1.25rem;
+  border-left: var(--size-alert-accent) solid;
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+.alert__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+.alert__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-top: 0.25rem;
+}
+.alert__title {
+  font-weight: var(--font-weight-body-medium);
+}
+.alert--info {
+  background: var(--color-info-bg);
+  border-color: var(--color-info);
+}
+.alert--info .alert__icon,
+.alert--info .alert__title {
+  color: var(--color-info);
+}
+.alert--info .alert__text,
+.alert--error .alert__text,
+.alert--success .alert__text {
+  color: var(--color-text);
+}
+.alert--warning {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning-text);
+}
+.alert--warning .alert__icon,
+.alert--warning .alert__title,
+.alert--warning .alert__text {
+  color: var(--color-warning-text);
+}
+.alert--error {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger);
+}
+.alert--error .alert__icon,
+.alert--error .alert__title {
+  color: var(--color-danger);
+}
+.alert--success {
+  background: var(--color-success-bg);
+  border-color: var(--color-success);
+}
+.alert--success .alert__icon,
+.alert--success .alert__title {
+  color: var(--color-success);
+}
