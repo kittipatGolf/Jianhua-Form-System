@@ -1,6 +1,6 @@
 # แผนโครงสร้างเว็บ HTML, CSS และ JavaScript
 
-ตรวจจากไฟล์ในโปรเจกต์วันที่ 15 ธันวาคม 2569: **ยังไม่ครบตามโครงสร้างเป้าหมาย** หน้าเว็บผู้สมัครอยู่ใน `web/` แล้ว แต่ CMS ยังอยู่ใน `src/` ของ Next.js และฟอร์มผู้สมัครยังสร้างจากโค้ดรายขั้น ไม่ได้สร้างจาก schema ที่ CMS เผยแพร่
+อัปเดต 16 ธันวาคม 2569: หน้าเว็บผู้สมัครและ CMS (A–J) อยู่ใน `web/` แล้ว (โหมด mock) · ฟอร์มผู้สมัครสร้างจาก schema ได้เมื่อเปิด `USE_FORM_SCHEMA` (ค่าตั้งต้นยังใช้โค้ดรายขั้น) · ลบ `src/` (Next.js) ออกแล้ว ทดสอบย้ายมาที่ `web/tests/` · สถานะละเอียดดู `docs/handoff/2026-12-16-cms.md`
 
 ## โครงสร้างเป้าหมาย
 
@@ -81,12 +81,12 @@ web/                                # document root ของเว็บเซ�
 | ส่วน | สถานะ |
 | --- | --- |
 | `index.html` และ `apply/*.html` 7 หน้า | มีไฟล์ครบ 8 หน้า รวมหน้าแรก |
-| `admin/*.html` | มี `admin/dev-ui.html` สำหรับรากฐาน CMS รอบ 1; หน้าทำงานจริง 11 หน้ายังไม่มีและ CMS เดิมยังอยู่ใน `src/app/(cms)/admin/` |
+| `admin/*.html` | หน้า CMS ครบตามสเปก v2 (login, ใบสมัคร, รอบ, ฟอร์ม, preview, เนื้อหา, ผู้ใช้) |
 | CSS กลาง | มี `tokens.css`, `tokens-cms.css`, `fonts.css`, `base.css`, `pages.css`, `admin.css` และ CSS ราย component; ยังไม่ได้แยก `public.css`/`print.css` (CSS ตอนพิมพ์อยู่ใน `public-layout.css`) |
 | API ผู้สมัคร | มี `api/index.js`, `http.js`, `mock.js`; ค่าเริ่มต้น `USE_MOCK = true`; endpoint PHP ยังต้องยืนยัน |
 | รากฐาน CMS แบบ HTML | มีธีม `data-theme="cms"`, component พื้นฐาน, `admin-layout`, route/menu/content กลาง และ dev UI; API, guard และหน้าจริงยังไม่มี |
 | ฟอร์มจาก schema กลาง | ยังไม่มี; `apply/step-views.js` เขียน 4 ขั้นไว้ในโค้ด |
-| ชนิดช่อง 22 ชนิด | ยังไม่ครบ; CMS เดิมมีนิยาม 9 ชนิดใน `src/types/form-editor.ts` |
+| ชนิดช่อง 22 ชนิด | ครบใน `form-engine/` (ตัวแก้ฟอร์มและ renderer) |
 | ข้อมูล `assets/data/*.json` | ยังไม่มี; ตัวเลือกบางส่วนอยู่ใน `api/mock-data.js` |
 | ฟอนต์ | ทั้งฝั่ง user และ CMS ใช้ Kanit ชุดเดียวกันใน `web/assets/fonts/` ตามข้อกำหนดเจ้าของงาน (แม้ Figma CMS ใช้ Noto Sans Thai) |
 
@@ -96,4 +96,4 @@ web/                                # document root ของเว็บเซ�
 2. **หลังบ้าน:** ย้าย login, รายการและรายละเอียดใบสมัคร, รอบ, ฟอร์ม, preview, เนื้อหา, ผู้ใช้ ไป `web/admin/`; รวมงานตรวจสลิปและมอบตัวใน A03/A04 ตามสเปก CMS v2; ใช้ component และ form-engine กลาง
 3. **เชื่อม PHP และตรวจรับ:** ยืนยัน endpoint, รูปแบบ JSON/multipart, session, การเผยแพร่และ version ของฟอร์ม; ทดสอบสมัครจริงตั้งแต่เริ่มจนจบ, เปิดใบสมัครเก่า, สิทธิ์ CMS, อัปโหลด, พิมพ์ และหน้าจอมือถือ
 
-การย้าย `src/` ออกควรทำหลังเส้นทาง `web/` และ PHP ผ่านการตรวจรับแล้ว เพื่อไม่ให้หน้า CMS เดิมหายระหว่างพัฒนา
+ลบ `src/` (Next.js) และ `public/` ออกแล้วเมื่อ 16 ธันวาคม 2569 · ชุดทดสอบย้ายมาที่ `web/tests/` · ถ้าต้องดูโค้ดเดิมให้ดูจากประวัติ git
