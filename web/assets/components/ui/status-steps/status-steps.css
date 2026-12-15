@@ -1,0 +1,47 @@
+/* StatusSteps: รายการสถานะการสมัคร 3 ขั้น */
+.status-steps {
+  width: 100%;
+  border-top: 1px solid var(--color-border);
+}
+.status-steps__item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.status-steps__item:last-child {
+  border-bottom: 0;
+}
+.status-steps__no {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+.status-steps__text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.status-steps .badge {
+  flex-shrink: 0;
+}
+@media (width < 48rem) {
+  .status-steps__item {
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .status-steps .badge {
+    max-width: 45%;
+    white-space: normal;
+    text-align: center;
+  }
+}

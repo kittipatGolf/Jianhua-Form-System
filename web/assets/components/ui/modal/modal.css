@@ -1,0 +1,103 @@
+/*
+ * Modal (native <dialog>) · ConfirmModal ใช้ class ชุดนี้ · คู่กับ modal.js
+ */
+.modal {
+  width: calc(100% - 2 * var(--size-page-margin-mobile));
+  max-width: 32rem;
+  margin: auto;
+  padding: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-overlay);
+}
+.modal--sm {
+  max-width: 28rem;
+}
+.modal--lg {
+  max-width: var(--size-modal-lg);
+}
+.modal--xl {
+  max-width: var(--size-modal-xl);
+}
+/* accent: เส้นบนเข้ม 4px (Figma ConfirmModal) */
+.modal--accent {
+  border-top: 4px solid var(--color-inverse);
+}
+.modal::backdrop {
+  background: color-mix(in oklab, var(--color-inverse) 50%, transparent);
+}
+.modal__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: var(--size-module-padding-mobile);
+}
+.modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.modal__heading {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.modal__body {
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+.modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+@media (width >= 48rem) {
+  .modal {
+    width: 100%;
+  }
+  .modal__inner {
+    padding: var(--size-module-padding);
+  }
+}
+
+[data-theme="cms"] .modal {
+  max-width: var(--size-modal-md);
+}
+[data-theme="cms"] .modal--sm {
+  max-width: var(--size-modal-md);
+}
+[data-theme="cms"] .modal--lg {
+  max-width: var(--size-modal-lg);
+}
+[data-theme="cms"] .modal--xl {
+  max-width: var(--size-modal-xl);
+}
+[data-theme="cms"] .modal__inner {
+  gap: 0;
+  padding: 0;
+}
+[data-theme="cms"] .modal__head {
+  padding: 1rem 1.25rem;
+}
+[data-theme="cms"] .modal__body {
+  padding: 0.25rem 1.25rem;
+}
+[data-theme="cms"] .modal__foot {
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+}
+[data-theme="cms"] .modal__heading {
+  gap: 0.25rem;
+}
+[data-theme="cms"] .modal__close {
+  width: var(--size-control-height);
+  height: var(--size-control-height);
+  margin-block: -0.5rem;
+  margin-inline-end: -0.5rem;
+}

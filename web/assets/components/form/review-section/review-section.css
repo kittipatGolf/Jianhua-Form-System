@@ -1,0 +1,77 @@
+/*
+ * ReviewSection · ReviewList: สรุปข้อมูลก่อนบันทึก / หน้าพิมพ์ · คู่กับ review-section.js
+ */
+.review-section {
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.review-section__head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.review-section__title {
+  min-width: 0;
+  flex: 1;
+}
+.review-section__toggle {
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+}
+.review-section__edit {
+  color: var(--color-primary-text);
+}
+@media (hover: hover) {
+  .review-section__edit:hover {
+    text-decoration-line: underline;
+  }
+}
+.review-section__chevron {
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.review-section__chevron .icon {
+  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.review-section--open .review-section__chevron .icon {
+  transform: rotate(180deg);
+}
+.review-section__content {
+  padding-top: 0.75rem;
+}
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.review-list__heading {
+  padding-top: 0.5rem;
+}
+.review-list dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.review-list__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.review-list dd {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+@media (width >= 48rem) {
+  .review-section {
+    padding-block: 1.25rem;
+  }
+  .review-list__item {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+  .review-list dt {
+    flex-shrink: 0;
+    width: var(--size-form-row-label);
+  }
+}

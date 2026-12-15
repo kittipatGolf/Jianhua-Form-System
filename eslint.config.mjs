@@ -1,51 +1,40 @@
+import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import globals from "globals";
 
-/** ห้าม import กลุ่ม path ที่ระบุ (gitignore pattern) พร้อมข้อความอธิบาย */
-const restrict = (files, group, message) => ({
-  files,
-  rules: { "no-restricted-imports": ["error", { patterns: [{ group, message }] }] },
-});
-
-const API = ["@/api", "@/api/*"];
-const MOCK = ["@/mock", "@/mock/*"];
-const APP = ["@/app", "@/app/*"];
-const COMPONENTS = ["@/components", "@/components/*"];
-
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // ชั้นของโค้ด: ชั้นล่างห้าม import ชั้นบน (ดู AGENTS.md)
-  // types → lib → api (สลับ mock/http) → components/ui → components/form, layouts → app
-  restrict(["src/types/**"], ["@/lib", "@/lib/*", ...API, ...MOCK, ...COMPONENTS, ...APP], "src/types มีแต่ type ห้าม import ชั้นอื่น"),
-  restrict(["src/lib/**"], [...API, ...MOCK, ...COMPONENTS, ...APP], "src/lib ห้าม import api, mock, component หรือ app"),
-  restrict(["src/mock/**"], [...API, ...COMPONENTS, ...APP], "src/mock ใช้ได้แค่ types และ lib"),
-  restrict(["src/api/**"], [...COMPONENTS, ...APP], "src/api ห้าม import component หรือ app"),
-  restrict(["src/api/_http/**"], [...MOCK, "../_mock", "../_mock/*", ...COMPONENTS, ...APP], "_http ห้ามใช้ข้อมูล mock"),
-  restrict(
-    ["src/components/ui/**"],
-    ["@/components/form", "@/components/form/*", "@/components/layouts", "@/components/layouts/*", ...API, ...MOCK, ...APP],
-    "ui ห้าม import form, layouts, api, mock หรือ app",
-  ),
-  restrict(
-    ["src/components/form/**", "src/components/layouts/**"],
-    [...API, ...MOCK, ...APP],
-    "src/components เป็น UI ล้วน ห้ามเรียก api/mock หรือ import app",
-  ),
-  restrict(
-    ["src/app/**"],
-    [...MOCK, "@/api/_*", "@/api/_*/**"],
-    "หน้าเว็บเรียกข้อมูลผ่าน \"@/api\" เท่านั้น ห้าม import src/mock หรือ _mock/_http โดยตรง",
-  ),
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+export default defineConfig([
+  js.configs.recommended,
+  {
+    files: ["web/**/*.js"],
+    languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: globals.browser },
+    rules: {
+      "no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_", caughtErrors: "none" }],
+    },
+  },
+  // หน้าเว็บเรียกข้อมูลผ่าน api/index.js เท่านั้น (สลับ mock / http ด้วย USE_MOCK ใน config.js)
+  {
+    files: ["web/assets/js/pages/**/*.js", "web/assets/js/apply/**/*.js", "web/assets/js/admin/**/*.js", "web/assets/components/**/*.js"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/api/mock*", "**/api/http*", "**/api/admin-mock*", "**/api/admin-http*", "**/api/mock-files*"],
+              message: "เรียกข้อมูลผ่าน api/index.js เท่านั้น",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // ชุด component เป็น UI ล้วน ห้ามเรียก api
+  {
+    files: ["web/assets/components/**/*.js"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{ group: ["**/js/api/*", "**/js/pages/*"], message: "component เป็น UI ล้วน ห้ามเรียก api หรือ import หน้า" }] }],
+    },
+  },
+  { files: ["web/tests/**/*.js"], languageOptions: { globals: globals.node } },
+  globalIgnores(["node_modules/**", ".dist/**", "test-results/**"]),
 ]);
-
-export default eslintConfig;

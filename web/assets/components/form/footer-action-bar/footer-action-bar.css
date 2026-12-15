@@ -1,0 +1,90 @@
+/*
+ * FooterActionBar: ปุ่มท้ายฟอร์ม (มือถือติดล่างจอ) · สถานะร่าง · คู่กับ footer-action-bar.js
+ */
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+  padding: 0.75rem var(--size-page-margin-mobile);
+  border-top: 1px solid var(--color-border);
+}
+.action-bar__draft {
+  order: 1;
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 0.25rem;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+  line-height: var(--font-line-height-caption);
+}
+.action-bar__draft--error {
+  color: var(--color-danger);
+}
+.action-bar__draft--saved .icon {
+  color: var(--color-text);
+}
+.action-bar__back {
+  order: 2;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+}
+.action-bar__next {
+  order: 4;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+}
+.action-bar .btn {
+  width: 100%;
+}
+@media (width < 48rem) {
+  .action-bar {
+    background: var(--color-surface);
+  }
+  .action-bar--fixed {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-raised);
+  }
+  .action-bar__draft {
+    height: var(--size-draft-status-mobile);
+  }
+}
+@media (width >= 48rem) {
+  .action-bar {
+    flex-wrap: nowrap;
+    gap: 1rem;
+    padding: 1.25rem var(--size-module-padding);
+    background: var(--color-bg);
+  }
+  .action-bar__draft {
+    order: 2;
+    min-height: 1rem;
+    flex-basis: auto;
+  }
+  .action-bar__back {
+    order: 1;
+    flex: none;
+  }
+  .action-bar__next {
+    flex: none;
+    margin-inline-start: auto;
+  }
+  .action-bar .btn {
+    width: auto;
+  }
+}
+@media print {
+  .action-bar {
+    display: none !important;
+  }
+}

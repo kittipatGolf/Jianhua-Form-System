@@ -1,0 +1,21 @@
+/**
+ * เตรียมโครงหน้าที่เขียนไว้ใน HTML: เติมข้อความจาก content.js ทับ (data-content) · ตัดคำหัวเรื่องเฉพาะช่องว่าง
+ * และแสดง toast ที่หน้าก่อนฝากไว้
+ */
+import { content } from "../../../js/content.js";
+import { getPath } from "../../../js/lib/object.js";
+import { keepWords } from "../../../js/lib/dom.js";
+import { toast } from "../../ui/toast/toast.js";
+
+export function initLayout() {
+  for (const el of document.querySelectorAll("[data-content]")) {
+    const value = getPath(content, el.dataset.content);
+    if (typeof value === "string" && el.textContent !== value) el.textContent = value;
+  }
+  for (const el of document.querySelectorAll("[data-content-src]")) {
+    const value = getPath(content, el.dataset.contentSrc);
+    if (typeof value === "string" && el.getAttribute("src") !== value) el.setAttribute("src", value);
+  }
+  for (const el of document.querySelectorAll("[data-keep-words]")) el.replaceChildren(keepWords(el.textContent));
+  toast.showFlash();
+}

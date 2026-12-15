@@ -1,0 +1,192 @@
+.admin-body {
+  min-width: 0;
+  overflow-x: hidden;
+}
+.admin-skip-link {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 100;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-primary-text);
+  transform: translateY(-200%);
+}
+.admin-skip-link:focus {
+  transform: translateY(0);
+}
+.admin-shell {
+  display: flex;
+  min-width: 0;
+  min-height: 100vh;
+  flex-direction: column;
+}
+.admin-topbar {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  height: var(--size-cms-topbar);
+  flex-shrink: 0;
+  align-items: center;
+  padding-inline: 1.25rem;
+  background: var(--color-navbar);
+  color: var(--color-text-on-primary);
+}
+.admin-topbar__brand {
+  display: flex;
+  width: calc(var(--size-cms-sidebar) - 1.25rem);
+  align-items: center;
+  gap: 0.625rem;
+  font-size: var(--font-size-brand);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--font-line-height-brand);
+  white-space: nowrap;
+}
+.admin-topbar__brand img {
+  width: 24px;
+  height: 24px;
+}
+.admin-topbar__toggle,
+.admin-topbar__user-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-on-primary);
+  cursor: pointer;
+}
+.admin-topbar__toggle {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-button);
+  transition: background-color 150ms ease;
+}
+.admin-topbar__toggle > .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.admin-topbar__toggle:hover {
+  background: color-mix(in srgb, var(--color-text-on-primary) 14%, transparent);
+}
+.admin-topbar__spacer {
+  flex: 1;
+}
+.admin-topbar__user-trigger {
+  gap: 0.625rem;
+}
+.admin-topbar__avatar {
+  display: inline-grid;
+  width: var(--size-cms-avatar);
+  height: var(--size-cms-avatar);
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-navbar);
+}
+.admin-shell__body {
+  display: flex;
+  min-width: 0;
+  min-height: calc(100vh - var(--size-cms-topbar));
+  flex: 1;
+}
+.admin-sidebar {
+  width: var(--size-cms-sidebar);
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding-top: 0.5rem;
+  background: var(--color-sidebar);
+  color: var(--color-text-on-primary);
+  transition: width 180ms ease, transform 180ms ease;
+}
+.admin-sidebar__header,
+.admin-sidebar__item,
+.admin-sidebar__sub-item {
+  display: flex;
+  min-height: var(--size-cms-sidebar-row);
+  align-items: center;
+  width: 100%;
+}
+.admin-sidebar__header,
+.admin-sidebar__item {
+  padding: 0.75rem 1.25rem;
+}
+.admin-sidebar__header {
+  font-size: var(--font-size-secondary);
+  line-height: var(--font-line-height-secondary);
+}
+.admin-sidebar__item {
+  gap: 0.5rem;
+  font-weight: var(--font-weight-medium);
+  text-align: start;
+  cursor: pointer;
+}
+.admin-sidebar__item--active {
+  background: var(--color-sidebar-active);
+}
+.admin-sidebar__item:hover,
+.admin-sidebar__sub-item:hover {
+  background: color-mix(in oklab, var(--color-surface) 8%, transparent);
+}
+.admin-sidebar__bullet {
+  display: block;
+  flex-shrink: 0;
+  width: 5px;
+  height: 5px;
+  margin-inline: 5px 6px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+.admin-sidebar__label {
+  min-width: 0;
+  flex: 1;
+}
+.admin-sidebar__chevron {
+  transition: transform 150ms ease;
+}
+.admin-sidebar__item--parent[aria-expanded="true"] .admin-sidebar__chevron {
+  transform: rotate(180deg);
+}
+.admin-sidebar__sub {
+  background: var(--color-sidebar-sub);
+}
+.admin-sidebar__sub-item {
+  padding: 0.75rem 1.25rem 0.75rem 3rem;
+}
+.admin-sidebar__sub-item--active {
+  background: color-mix(in oklab, var(--color-surface) 8%, transparent);
+}
+.admin-main {
+  min-width: 0;
+  flex: 1;
+  background: var(--color-bg);
+}
+.admin-content {
+  min-width: 0;
+  padding: 1.25rem;
+}
+.admin-shell--sidebar-collapsed .admin-sidebar {
+  width: 0;
+  overflow: hidden;
+}
+@media (width < 64rem) {
+  .admin-topbar__brand {
+    width: auto;
+    margin-inline-end: 1rem;
+  }
+  .admin-sidebar {
+    position: fixed;
+    inset-block: var(--size-cms-topbar) 0;
+    inset-inline-start: 0;
+    z-index: 45;
+    width: var(--size-cms-sidebar);
+    transform: translateX(0);
+  }
+  .admin-shell--sidebar-collapsed .admin-sidebar {
+    width: var(--size-cms-sidebar);
+    transform: translateX(-100%);
+  }
+}
+@media (width < 36rem) {
+  .admin-topbar__user-name {
+    display: none;
+  }
+}

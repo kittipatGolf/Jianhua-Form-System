@@ -1,0 +1,19 @@
+/*
+ * DatePicker: วัน / เดือน / ปี = 2 / 3 / 2 ส่วนจาก 7 · คู่กับ date-picker.js
+ */
+/* DatePicker: วัน / เดือน / ปี = 2 / 3 / 2 ส่วนจาก 7 */
+.date-picker {
+  width: 100%;
+}
+.date-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.date-picker__grid > :nth-child(1),
+.date-picker__grid > :nth-child(3) {
+  grid-column: span 2 / span 2;
+}
+.date-picker__grid > :nth-child(2) {
+  grid-column: span 3 / span 3;
+}

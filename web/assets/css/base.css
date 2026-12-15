@@ -1,0 +1,275 @@
+/*
+ * พื้นฐานของทุกหน้า: reset (เทียบเท่า preflight ของ Tailwind v4 ที่ระบบเดิมใช้) · ตัวอักษร · ตัวช่วยเล็ก ๆ
+ * จุดตัดจอ: มือถือ < 768px (48rem) · desktop ≥ 768px
+ */
+
+/* ---------- reset ---------- */
+*,
+::after,
+::before,
+::backdrop,
+::file-selector-button {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  line-height: 1.5;
+  font-family: var(--font-family-sans);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  height: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe,
+embed,
+object {
+  display: block;
+  vertical-align: middle;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea,
+::file-selector-button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  opacity: 1;
+  background-color: transparent;
+  border-radius: 0;
+}
+
+button,
+input:where([type="button"], [type="reset"], [type="submit"]) {
+  appearance: button;
+}
+
+::placeholder {
+  opacity: 1;
+  color: color-mix(in oklab, currentcolor 50%, transparent);
+}
+
+textarea {
+  resize: vertical;
+}
+
+:-moz-focusring:where(:not(iframe)) {
+  outline: auto;
+}
+
+[hidden]:where(:not([hidden="until-found"])) {
+  display: none !important;
+}
+
+/* ---------- หน้า ---------- */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+
+/* มือถือ: เว้นที่ท้ายหน้าเท่าความสูงแถบปุ่มที่ติดล่างจอ (+ safe-area ของ iPhone) ไม่ให้บังช่องสุดท้าย */
+@media screen and (width < 48rem) {
+  body:has([data-fixed-action-bar]) {
+    padding-bottom: calc(var(--size-action-bar-mobile-compact) + env(safe-area-inset-bottom));
+  }
+  body:has([data-fixed-action-bar][data-draft-status]) {
+    padding-bottom: calc(var(--size-action-bar-mobile) + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- ชุดตัวอักษร (ขนาด + น้ำหนัก + ระยะบรรทัด จาก token) ---------- */
+.t-display {
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-display);
+  line-height: var(--font-line-height-display);
+}
+.t-h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-h2);
+  line-height: var(--font-line-height-h2);
+}
+.t-h3 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-h3);
+  line-height: var(--font-line-height-h3);
+}
+.t-body {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-body);
+  line-height: var(--font-line-height-body);
+}
+.t-body-medium {
+  font-size: var(--font-size-body-medium);
+  font-weight: var(--font-weight-body-medium);
+  line-height: var(--font-line-height-body-medium);
+}
+.t-label {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+  line-height: var(--font-line-height-label);
+}
+.t-secondary {
+  font-size: var(--font-size-secondary);
+  font-weight: var(--font-weight-secondary);
+  line-height: var(--font-line-height-secondary);
+}
+.t-caption {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-caption);
+  line-height: var(--font-line-height-caption);
+}
+@media (width >= 48rem) {
+  .md\:t-display {
+    font-size: var(--font-size-display);
+    font-weight: var(--font-weight-display);
+    line-height: var(--font-line-height-display);
+  }
+  .md\:t-h2 {
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-h2);
+    line-height: var(--font-line-height-h2);
+  }
+  .md\:t-h3 {
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-h3);
+    line-height: var(--font-line-height-h3);
+  }
+}
+
+.c-muted {
+  color: var(--color-text-muted);
+}
+.c-text {
+  color: var(--color-text);
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- ตัวช่วย ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ตัดบรรทัดเฉพาะตรงช่องว่าง (หัวเรื่องภาษาไทย) ดู js/lib/dom.js keepWords() */
+.keep-word {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* วงโฟกัสตาม Figma: outline โปร่งใสไว้ให้โหมด High Contrast ของ Windows ยังเห็นโฟกัส */
+.focus-ring:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--shadow-focus);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+}
+.icon--sm {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+.icon--lg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+/* แสดงเฉพาะ desktop / เฉพาะมือถือ */
+@media (width < 48rem) {
+  .hide-mobile {
+    display: none !important;
+  }
+}
+@media (width >= 48rem) {
+  .hide-desktop {
+    display: none !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

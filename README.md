@@ -1,32 +1,35 @@
 # Jianhua Form System
 
-Repo นี้เป็นส่วน **Frontend** เท่านั้น: Next.js (App Router) + TypeScript + Tailwind CSS
+Repo นี้เป็นส่วน **Frontend** เท่านั้น: HTML + CSS + JavaScript ธรรมดาในโฟลเดอร์ [`web/`](web/README.md) (ไม่มี framework ไม่ต้อง build)
+มีทั้งเว็บสมัครเรียนฝั่งผู้ปกครองและหลังบ้าน (CMS ที่ `/admin/`)
 
 Backend (PHP REST API) แยกอยู่ต่างหาก คุยกับ Frontend ผ่าน REST API (JSON) เท่านั้น
 
 ## เริ่มต้น
 
 ```bash
-npm install
-cp .env.example .env.local   # ครั้งแรกครั้งเดียว
-npm run dev                  # http://localhost:3000
+npm install     # ครั้งแรกครั้งเดียว (มีแค่ eslint สำหรับตรวจโค้ด)
+npm run dev     # http://localhost:8000/  (หรือ php -S localhost:8000 -t web)
+npm test        # ทดสอบฟังก์ชันใน web/tests
+npm run lint
 ```
+
+หลังบ้าน: http://localhost:8000/admin/ · บัญชีทดสอบโหมด mock `admin` / `1234`
 
 ## ทำ UI ก่อน, Backend ทีหลัง
 
-1. ช่วงนี้ตั้ง `NEXT_PUBLIC_USE_MOCK=true` ใน `.env.local`
-2. หน้าเว็บเรียกข้อมูลผ่านฟังก์ชันใน [`src/api`](src/api/index.ts) เสมอ (import จาก `"@/api"`):
+1. ช่วงนี้ `USE_MOCK = true` ใน [`web/assets/js/config.js`](web/assets/js/config.js): ข้อมูลทั้งหมดเก็บใน localStorage ของ browser (ไฟล์แนบเก็บใน IndexedDB)
+2. หน้าเว็บเรียกข้อมูลผ่าน [`web/assets/js/api/index.js`](web/assets/js/api/index.js) เสมอ:
 
-   ```ts
-   import { getApplication } from "@/api";
+   ```js
+   import { getApplication } from "../api/index.js";
    const app = await getApplication(id);
    ```
 
-   แต่ละฟังก์ชันสลับเองระหว่าง `src/api/_mock` (ข้อมูลจำลองบน localStorage) กับ `src/api/_http` (เรียก PHP)
-   ตามค่า `NEXT_PUBLIC_USE_MOCK` · error ทุกแบบเป็น `ApiError` ที่มีข้อความภาษาไทย
+   แต่ละฟังก์ชันสลับเองระหว่าง `api/mock.js` / `api/admin-mock.js` กับ `api/http.js` / `api/admin-http.js` ตาม `USE_MOCK`
+   · error ทุกแบบเป็น `ApiError` ที่มีข้อความภาษาไทย
 
-3. เมื่อ PHP พร้อม: ตั้ง `NEXT_PUBLIC_USE_MOCK=false` และ `PHP_API_URL=http://localhost:8000`
-   แล้ว restart `npm run dev`. Next.js จะ proxy `/api/*` ไปที่ PHP ให้ (ไม่ติด CORS)
+3. เมื่อ PHP พร้อม: ตั้ง `USE_MOCK = false` แล้วให้ web server เดียวกันส่ง `/api/*` ไปที่ PHP (โดเมนเดียวกัน จึงไม่ติด CORS)
 
 ## สัญญา API (Frontend ↔ PHP)
 

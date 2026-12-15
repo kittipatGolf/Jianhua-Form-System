@@ -1,0 +1,51 @@
+/*
+ * FormSheet: การ์ดเนื้อหาของหน้าฟอร์ม · คู่กับ form-sheet.js
+ */
+.form-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.form-sheet__header {
+  padding: 0.25rem var(--size-page-margin-mobile) 0;
+}
+.form-sheet__card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.form-sheet__topline {
+  height: 0.25rem;
+  background: var(--color-inverse);
+}
+.form-sheet__title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem var(--size-module-padding-mobile) 0.75rem;
+}
+.form-sheet__spacer {
+  padding-top: 1rem;
+}
+.form-sheet__body {
+  padding-inline: var(--size-module-padding-mobile);
+}
+@media (width >= 48rem) {
+  .form-sheet {
+    gap: 0;
+  }
+  .form-sheet__header {
+    padding: 0;
+  }
+  .form-sheet__title {
+    padding: 1.75rem var(--size-module-padding) 1.25rem;
+  }
+  .form-sheet__spacer {
+    padding-top: 1.75rem;
+  }
+  .form-sheet__body {
+    padding-inline: var(--size-module-padding);
+  }
+}

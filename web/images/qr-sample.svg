@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- รูปตัวอย่าง (สแกนไม่ได้) แทน QR จริงของโรงเรียน · เปลี่ยนที่ content.payment.qrSrc -->
+  <rect x="0.5" y="0.5" width="199" height="199" fill="#f1f3f5" stroke="#dee2e6" stroke-dasharray="6 4"/>
+  <text x="100" y="96" font-family="Kanit, sans-serif" font-size="12" fill="#5c636a" text-anchor="middle">ตัวอย่าง QR</text>
+  <text x="100" y="114" font-family="Kanit, sans-serif" font-size="12" fill="#5c636a" text-anchor="middle">รอรูปจริงจากโรงเรียน</text>
+</svg>
