@@ -147,6 +147,7 @@
   --size-cms-topbar: 64px;
   --size-cms-brand: 72px;
   --size-cms-login-card: 440px;
+  --size-cms-login-logo: 110px;
   /* รูปย่อผู้ใช้ (ตัวอักษรย่อในวงกลม) */
   --size-avatar: 36px;
   /* CMS หน้ารายละเอียด: คอลัมน์ขวา (การ์ดสถานะ/ไฟล์แนบ) 344 · ป้ายของ DetailRow 216 */
@@ -203,6 +204,7 @@
   --radius-card: 0;
   /* วงกลม (Radio, Switch) */
   --radius-pill: 9999px;
+  /* ชิปตัวเลือก (CMS เงื่อนไข C02) */
   --radius-chip: 6px;
   --radius-login: 4px;
 

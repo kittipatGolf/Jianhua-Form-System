@@ -1,0 +1,40 @@
+/* ชิป · คู่กับ chip.js */
+.chip {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 1.75rem;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-chip);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+  vertical-align: middle;
+}
+.chip__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip--primary { background: var(--color-primary-subtle); color: var(--color-primary-text); }
+.chip--success { background: var(--color-success-bg); color: var(--color-success); }
+.chip--warning { background: var(--color-warning-bg); color: var(--color-warning-text); }
+.chip--link { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.chip__remove {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.chip--toggle {
+  min-height: 2.125rem;
+  padding-inline: 0.75rem;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+.chip--toggle:disabled { cursor: not-allowed; opacity: 0.6; }
+.chip--pressed { border-color: var(--color-info, var(--color-primary)); background: var(--color-info-bg, var(--color-primary-subtle)); }

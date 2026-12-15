@@ -1,6 +1,10 @@
 import { attr, cx, h, icon, uid } from "../../../js/lib/dom.js";
 
-/** เมนูที่เปิดชิดใต้ trigger: ลูกศรเลื่อน, Esc ปิดและคืน focus */
+/**
+ * เมนูที่เปิดชิดใต้ trigger: ลูกศรเลื่อน, Esc ปิดและคืน focus
+ * วางตำแหน่งเทียบกับหน้าจอ (position: fixed) จึงไม่ถูกตัดเมื่ออยู่ในกล่องที่เลื่อนได้ เช่น แถบขั้นของตัวแก้ฟอร์ม
+ * ที่ด้านล่างไม่พอ = เปิดขึ้นด้านบน · เลื่อนหน้าหรือย่อขยายจอ = ตามตำแหน่ง trigger
+ */
 export function dropdownMenu({ trigger, label, items = [], align = "end", onSelect = () => {} } = {}) {
   const menuId = uid("menu");
   const menu = h("div", { id: menuId, role: "menu", "aria-label": label, hidden: true, class: cx("dropdown-menu", `dropdown-menu--${align}`) });
@@ -37,13 +41,32 @@ export function dropdownMenu({ trigger, label, items = [], align = "end", onSele
   attr(trigger, "aria-expanded", "false");
 
   const enabledOrDisabledItems = () => itemEls;
-  const focusAt = (index) => enabledOrDisabledItems()[index]?.focus();
+  const focusAt = (index) => enabledOrDisabledItems()[index]?.focus({ preventScroll: true });
   const currentIndex = () => enabledOrDisabledItems().indexOf(document.activeElement);
+  const GAP = 4;
+  const EDGE = 8;
+  const place = () => {
+    if (menu.hidden) return;
+    const rect = trigger.getBoundingClientRect();
+    // ซ่อน trigger ไปแล้ว (เช่น เลื่อนออกนอกกล่อง) = ปิดเมนู
+    if (!rect.width && !rect.height) return close(false);
+    const width = menu.offsetWidth;
+    const height = menu.offsetHeight;
+    const preferLeft = align === "start" ? rect.left : rect.right - width;
+    const left = Math.min(Math.max(EDGE, preferLeft), window.innerWidth - width - EDGE);
+    const below = rect.bottom + GAP;
+    const above = rect.top - GAP - height;
+    const top = below + height > window.innerHeight - EDGE && above >= EDGE ? above : below;
+    Object.assign(menu.style, { position: "fixed", top: `${top}px`, left: `${left}px`, right: "auto" });
+  };
   const open = () => {
     if (!menu.hidden) return;
     menu.hidden = false;
+    place();
     attr(trigger, "aria-expanded", "true");
     document.addEventListener("pointerdown", onOutside);
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
     focusAt(0);
   };
   const close = (restoreFocus = true) => {
@@ -51,6 +74,8 @@ export function dropdownMenu({ trigger, label, items = [], align = "end", onSele
     menu.hidden = true;
     attr(trigger, "aria-expanded", "false");
     document.removeEventListener("pointerdown", onOutside);
+    window.removeEventListener("scroll", place, true);
+    window.removeEventListener("resize", place);
     if (restoreFocus) trigger.focus();
   };
   function onOutside(event) {

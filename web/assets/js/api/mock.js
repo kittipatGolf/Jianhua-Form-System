@@ -12,12 +12,10 @@ import { messages } from "../messages.js";
 import { ApiError } from "./errors.js";
 import { MOCK_FILE_PREFIX, putMockFile, resolveMockFileUrl } from "./mock-files.js";
 import { formOptions, homeContent, rounds } from "./mock-data.js";
+import { createDefaultApplicationSchema } from "../form-engine/schema.js";
 
 const DB_KEY = "jianhua:mock:applications";
 const ROUNDS_KEY = "jianhua:local:admission-rounds";
-
-const delay = (min = 300, max = 600) =>
-  new Promise((resolve) => setTimeout(resolve, min + Math.random() * (max - min)));
 
 const newId = () =>
   crypto?.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
@@ -44,46 +42,42 @@ function nextApplicationNo(list, yearBE) {
 /** รอบรับสมัครทุกปี (ใหม่ → เก่า) */
 function readRounds() {
   const stored = storageGetJSON("local", ROUNDS_KEY);
-  const valid =
-    Array.isArray(stored) && stored.length && stored.every((r) => r?.options && Number.isInteger(r.year));
+  const valid = Array.isArray(stored) && stored.length && stored.every((r) => Number.isInteger(r?.year));
   const list = valid ? stored : rounds;
-  return [...list]
-    .sort((a, b) => b.year - a.year)
-    .map(({ year, isOpen, openDate, closeDate, pdfUrl, state }) => ({
-      year,
-      isOpen,
-      openDate,
-      closeDate,
-      pdfUrl,
-      state: state ?? (isOpen ? "round-open" : "round-closed"),
-    }));
+  return [...list].sort((a, b) => b.year - a.year).map((round) => ({
+    ...clone(round),
+    state: round.state ?? (round.isOpen ? "round-open" : "round-closed"),
+  }));
 }
 
 export async function getHomeContent() {
-  await delay();
   return clone(homeContent);
 }
 
 export async function getCurrentRound() {
-  await delay();
-  const round = readRounds().find((r) => r.year === content.admission.academicYearBE);
+  const allRounds = readRounds();
+  const round = allRounds.find((r) => r.isOpen) ?? allRounds.find((r) => r.year === content.admission.academicYearBE);
   if (!round) throw new ApiError({ code: "NOT_FOUND", message: messages.apiNotFound });
   return round;
 }
 
 export async function getRounds() {
-  await delay(100, 200);
   return readRounds();
 }
 
 export async function getFormOptions() {
-  await delay();
-  return clone(formOptions);
+  const result = clone(formOptions);
+  const activeGrades = readRounds().find((round) => round.isOpen)?.grades;
+  if (Array.isArray(activeGrades) && activeGrades.length) {
+    result.gradeLevels = result.gradeLevels
+      .map((level) => ({ ...level, grades: level.grades.filter((grade) => activeGrades.includes(grade.label)) }))
+      .filter((level) => level.value === "pre-kindergarten" || level.grades.length);
+  }
+  return result;
 }
 
 /** ไม่ได้อัปโหลดจริง ใช้ blob: URL ซึ่งใช้ได้เฉพาะแท็บนี้ */
 export async function uploadFile(file) {
-  await delay();
   const id = newId();
   // เก็บไฟล์ใน IndexedDB (blob: URL ใช้ข้ามหน้าไม่ได้) · เก็บไม่ได้ = อัปโหลดไม่สำเร็จ
   await putMockFile(id, file);
@@ -93,9 +87,9 @@ export async function uploadFile(file) {
 export const resolveFileUrl = (url) => resolveMockFileUrl(url);
 
 export async function submitApplication(form) {
-  await delay();
-  const year = content.admission.academicYearBE;
-  if (!readRounds().find((r) => r.year === year)?.isOpen) {
+  const activeRound = readRounds().find((round) => round.isOpen);
+  const year = activeRound?.year ?? content.admission.academicYearBE;
+  if (!activeRound) {
     throw new ApiError({ code: "ROUND_CLOSED", message: messages.apiRoundClosed });
   }
   const list = readApplications();
@@ -104,14 +98,15 @@ export async function submitApplication(form) {
     no: nextApplicationNo(list, year),
     status: "submitted",
     createdAt: new Date().toISOString(),
+    roundYear: year,
     form: toApplicationPayload(clone(form)),
+    history: [{ type: "submitted", at: new Date().toISOString(), by: "ผู้ปกครอง", note: "ส่งใบสมัครแล้ว" }],
   };
   writeApplications([...list, application]);
   return { id: application.id, no: application.no };
 }
 
 export async function getApplication(id) {
-  await delay();
   const found = readApplications().find((a) => a.id === id);
   if (!found) throw new ApiError({ code: "NOT_FOUND", message: messages.apiApplicationNotFound });
   return found;
@@ -121,7 +116,6 @@ const normalizeName = (value) => String(value ?? "").trim().toLocaleLowerCase("t
 
 /** ค้นด้วยชื่อและนามสกุลนักเรียนแบบตรงค่า หลังตัดช่องว่างและไม่สนตัวพิมพ์ */
 export async function findApplications({ firstName, lastName }) {
-  await delay();
   const first = normalizeName(firstName);
   const last = normalizeName(lastName);
   return readApplications()
@@ -141,21 +135,30 @@ function updateApplication(id, patch) {
 }
 
 export async function submitSlip(applicationId, slip) {
-  await delay();
   updateApplication(applicationId, (application) => {
-    const next = { ...application, slip, slipAt: new Date().toISOString(), status: "slip-pending" };
+    const at = new Date().toISOString();
+    const resubmitted = application.status === "slip-rejected" || application.review?.reason === "slip";
+    const next = {
+      ...application,
+      slip,
+      slipAt: at,
+      status: "slip-pending",
+      resubmitted,
+      history: [...(application.history || []), { type: resubmitted ? "slip-resubmitted" : "slip-submitted", at, by: "ผู้ปกครอง", note: resubmitted ? "แนบหลักฐานการชำระเงินใหม่" : "แนบหลักฐานการชำระเงินแล้ว" }],
+    };
     delete next.slipReview;
+    delete next.review;
     return next;
   });
 }
 
 export async function submitAgreement(applicationId, agreement) {
-  await delay();
-  updateApplication(applicationId, (a) => ({
-    ...a,
+  updateApplication(applicationId, (application) => ({
+    ...application,
     agreement,
     agreementAt: new Date().toISOString(),
     status: "handover-done",
+    history: [...(application.history || []), { type: "handover-done", at: new Date().toISOString(), by: "ผู้ปกครอง", note: "มอบตัวแล้ว" }],
   }));
 }
 
@@ -236,7 +239,6 @@ const STATUS_CASES = [
 
 /** เขียนทับเฉพาะ seed ชุดเดิม คืนรายชื่อที่ใช้ค้นหา */
 export async function seedStatusApplications() {
-  await delay(50, 100);
   const now = Date.now();
   const existing = readApplications().filter((application) => application.seed !== STATUS_SEED);
   const seeded = STATUS_CASES.map((entry, index) => ({
@@ -255,4 +257,12 @@ export async function seedStatusApplications() {
   }));
   writeApplications([...existing, ...seeded]);
   return STATUS_CASES.map(({ frame, firstName, lastName }) => ({ frame, firstName, lastName }));
+}
+
+/** ฟอร์มสมัครที่เผยแพร่แล้วของรอบที่เปิดอยู่ (ใช้เมื่อ USE_FORM_SCHEMA = true) · ไม่มี = ฟอร์มตั้งต้น */
+export async function getApplicationForm() {
+  const forms = storageGetJSON("local", "jianhua:mock:admin:forms") || [];
+  const round = readRounds().find((r) => r.isOpen);
+  const form = forms.find((item) => item.id === round?.formId && item.status !== "draft") ?? forms.find((item) => item.status === "published");
+  return clone(form ?? createDefaultApplicationSchema({ id: "form-default", status: "published", year: round?.year ?? null }));
 }

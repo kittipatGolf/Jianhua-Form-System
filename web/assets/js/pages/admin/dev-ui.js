@@ -1,6 +1,8 @@
 import { h } from "../../lib/dom.js";
+import { seedCmsData } from "../../api/index.js";
 import { alert } from "../../../components/ui/alert/alert.js";
 import { badge } from "../../../components/ui/badge/badge.js";
+import { chip, chipToggle } from "../../../components/ui/chip/chip.js";
 import { button } from "../../../components/ui/button/button.js";
 import { card } from "../../../components/ui/card/card.js";
 import { createCheckbox } from "../../../components/ui/checkbox/checkbox.js";
@@ -16,6 +18,7 @@ import { createRadioCardGroup } from "../../../components/ui/radio-card/radio-ca
 import { createSelect } from "../../../components/ui/select/select.js";
 import { skeleton } from "../../../components/ui/skeleton/skeleton.js";
 import { createSwitch } from "../../../components/ui/switch/switch.js";
+import { createTextarea } from "../../../components/ui/textarea/textarea.js";
 import { table } from "../../../components/ui/table/table.js";
 import { tabs } from "../../../components/ui/tabs/tabs.js";
 import { toast } from "../../../components/ui/toast/toast.js";
@@ -27,6 +30,7 @@ import { getAdminMenu } from "../../admin/menu.js";
 import { ADMIN_ROUTES } from "../../admin/routes.js";
 
 const content = adminContent.devUi;
+window.seedCmsData = seedCmsData;
 document.title = `${content.title} · ${adminContent.brand}`;
 const section = (title, children, className) => card({ title, children, className });
 const options = content.form.options.map((label, index) => ({ value: String(index + 1), label }));
@@ -67,6 +71,23 @@ const buttonExamples = h(
   button({ text: content.labels.disabled, disabled: true }),
   button({ text: content.labels.loading, loading: true }),
   button({ text: content.actions.openMenu, variant: "light", iconLeft: "more-horizontal", attrs: { "aria-label": content.actions.openMenu } }),
+  button({
+    text: content.actions.seed,
+    variant: "outline-primary",
+    iconLeft: "plus",
+    onClick: async (event) => {
+      const trigger = event.currentTarget;
+      trigger.disabled = true;
+      try {
+        const result = await seedCmsData();
+        toast.show({ type: "success", message: `สร้างข้อมูลแล้ว: ใบสมัคร ${result.applications} · รอบ ${result.rounds} · ฟอร์ม ${result.forms}` });
+      } catch (error) {
+        toast.show({ type: "error", message: error.message, actionLabel: content.actions.retry });
+      } finally {
+        trigger.disabled = false;
+      }
+    },
+  }),
 );
 const menuTrigger = button({ text: content.actions.openMenu, variant: "light", iconRight: "chevron-down" });
 const sampleMenu = dropdownMenu({
@@ -97,8 +118,9 @@ const disabledInput = createInput({ value: content.labels.disabled, disabled: tr
 const selectControl = createSelect({ options, value: "2", ariaLabel: content.form.select });
 const invalidSelect = createSelect({ options, placeholder: content.form.selectPlaceholder, invalid: true, ariaLabel: content.labels.errorState });
 const dateField = field({ label: content.form.select, group: true, control: ({ id, labelId }) => createDatePicker({ id, value: "2026-12-16", ariaLabelledby: labelId }) });
-const textarea = h("textarea", { class: "control admin-dev-textarea", placeholder: content.form.placeholder, "aria-label": content.form.placeholder });
-const textareaError = h("textarea", { class: "control admin-dev-textarea", "aria-label": content.labels.errorState, "aria-invalid": "true" }, content.labels.errorState);
+const textarea = createTextarea({ placeholder: content.form.placeholder, ariaLabel: content.form.placeholder }).el;
+const textareaError = createTextarea({ value: content.labels.errorState, ariaLabel: content.labels.errorState }).el;
+textareaError.setAttribute("aria-invalid", "true");
 
 const checkboxDefault = createCheckbox({ label: content.form.checkbox });
 const checkboxChecked = createCheckbox({ label: content.form.checkbox, checked: true });
@@ -127,6 +149,19 @@ const alertExamples = h(
   { class: "admin-dev-stack admin-dev-stack--column" },
   ["primary", "info", "success", "warning", "danger"].map((type) => alert({ type, title: type === "info" ? undefined : `${content.feedback.alertTitle} · ${type}`, text: content.feedback.alertText, dismissible: type === "primary" })),
 );
+// Chip: ใช้ในประโยคเงื่อนไข (N70) และตัวเลือกใน popup เงื่อนไข (C02)
+const chipToggles = ["ใช่", "ไม่ใช่"].map((text, index) => chipToggle({ text, pressed: index === 0 }));
+const chipExamples = h(
+  "div",
+  { class: "admin-dev-stack" },
+  chip({ text: "ตัวเลือก 1" }),
+  chip({ text: "ขึ้นช่อง", tone: "success" }),
+  chip({ text: "ไม่ต้องกรอก", tone: "warning" }),
+  chip({ text: "รูปนักเรียน", tone: "primary", onRemove: () => {} }),
+  ...chipToggles,
+  chipToggle({ text: "ปิดใช้งาน", disabled: true }),
+);
+
 const badgeExamples = h(
   "div",
   { class: "admin-dev-stack" },
@@ -224,7 +259,7 @@ const loadingExamples = h("div", { class: "admin-dev-grid" }, panel(content.feed
 main.append(
   section(content.sections.buttons, buttonExamples),
   section(content.sections.forms, h("div", { class: "admin-dev-stack admin-dev-stack--column" }, h("div", { class: "admin-dev-form-grid" }, defaultField.el, errorField.el, h("div", { class: "admin-dev-control-state" }, h("span", { class: "admin-dev-state-label" }, content.labels.disabled), disabledInput.el), h("div", { class: "admin-dev-control-state" }, h("span", { class: "admin-dev-state-label" }, content.form.select), selectControl.el), h("div", { class: "admin-dev-control-state" }, h("span", { class: "admin-dev-state-label" }, content.labels.errorState), invalidSelect.el), dateField.el, textarea, textareaError), h("div", { class: "admin-dev-grid" }, h("div", { class: "admin-dev-stack admin-dev-stack--column" }, checkboxDefault.el, checkboxChecked.el, checkboxIndeterminate.el, checkboxDisabled.el), radio.el, h("div", { class: "admin-dev-stack admin-dev-stack--column" }, switchOn.el, switchOff.el, switchDisabled.el), radioCards.el))),
-  section(content.sections.feedback, h("div", { class: "admin-dev-stack admin-dev-stack--column" }, alertExamples, badgeExamples, feedbackActions)),
+  section(content.sections.feedback, h("div", { class: "admin-dev-stack admin-dev-stack--column" }, alertExamples, badgeExamples, chipExamples, feedbackActions)),
   section(content.sections.navigation, h("div", { class: "admin-dev-stack admin-dev-stack--column" }, sampleMenu.el.cloneNode(true), pagination({ current: 2, total: 4, label: content.labels.pagination }))),
   section(content.sections.header, h("div", { class: "admin-dev-demo-frame" }, n01Header, h("div", { class: "admin-dev-demo-tabs" }, n01Tabs.el))),
   section(content.sections.table, tableCard),

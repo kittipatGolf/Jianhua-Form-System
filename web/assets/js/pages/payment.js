@@ -6,6 +6,7 @@ import { button } from "../../components/ui/button/button.js";
 import { modal } from "../../components/ui/modal/modal.js";
 import { initLayout } from "../../components/layouts/public-layout/public-layout.js";
 import { createPaymentView } from "../apply/payment-view.js";
+import { getCurrentRound } from "../api/index.js";
 import { startApplyPage } from "../apply/session.js";
 import { APPLY_ROUTES } from "../apply/steps.js";
 
@@ -35,11 +36,13 @@ const payLater = modal({
   ],
 });
 
-const view = createPaymentView({
+const round = await getCurrentRound().catch(() => null);
+const view = await createPaymentView({
   applicationId: getCurrentApplicationId(),
   onBack: () => payLater.open(),
   backLabel: payment.payLater,
   backIcon: null,
   successHref: APPLY_ROUTES.done,
+  round,
 });
 document.getElementById("app").append(view.el);

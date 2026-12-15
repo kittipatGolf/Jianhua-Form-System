@@ -17,13 +17,14 @@ const { payment } = content.apply;
 const school = content.payment;
 const fee = content.admission.fee;
 
-export function createPaymentView({
+export async function createPaymentView({
   applicationId,
   backHref,
   onBack,
   backLabel,
   backIcon,
   successHref,
+  round,
 } = {}) {
   const store = createFormStore({ values: { slip: null }, upload: uploadFile, resolveUrl: resolveFileUrl });
   let saving = false;
@@ -55,14 +56,16 @@ export function createPaymentView({
   });
   store.watch(() => bar.setNext({ disabled: !isFileRef(store.get("slip")) }));
 
-  const payBox = school.qrSrc
+  const feeText = round?.fee !== undefined ? `${round.fee} บาท` : fee;
+  const qrSrc = await resolveFileUrl(round?.qrSrc ?? school.qrSrc);
+  const payBox = qrSrc
     ? qrPaymentCard({
-        qrSrc: school.qrSrc,
-        payee: school.qrPayee,
+        qrSrc,
+        payee: round?.accountName ?? school.qrPayee,
         qrRef: school.qrRef,
-        fee,
-        accountName: school.qrAccountName,
-        howTo: payment.howTo(fee),
+        fee: feeText,
+        accountName: round?.accountName ?? school.qrAccountName,
+        howTo: payment.howTo(feeText),
         labels: {
           header: payment.qrHeader,
           brand: payment.qrBrand,
@@ -73,16 +76,16 @@ export function createPaymentView({
           saveQr: payment.saveQr,
         },
       })
-    : bankAccountCard();
+    : bankAccountCard({ bankName: round?.bank, accountNo: round?.accountNo, accountName: round?.accountName, fee: feeText });
 
   const sheet = formSheet({
     body: h(
       "div",
       { class: "payment-body" },
-      alert({ type: "info", text: payment.refundNote }),
+      alert({ type: "info", text: round?.refundText || payment.refundNote }),
       stepHead({
         no: 1,
-        title: school.qrSrc ? payment.qrStepTitle : payment.transferStepTitle,
+        title: qrSrc ? payment.qrStepTitle : payment.transferStepTitle,
         description: payment.qrStepDescription,
       }),
       payBox,

@@ -63,3 +63,15 @@ export const rounds = [
   { year: 2570, isOpen: true, openDate: "2026-12-01", closeDate: "2027-01-31", pdfUrl: "/mock/admission-2570.pdf" },
   { year: 2569, isOpen: false, openDate: "2025-12-01", closeDate: "2026-01-31", pdfUrl: "/mock/admission-2569.pdf" },
 ];
+
+/** บัญชีทดสอบ CMS เฉพาะ mock · ห้ามนำไปแสดงบนหน้า login */
+export const adminAccounts = [
+  {
+    id: "admin-1",
+    username: "admin",
+    password: "1234",
+    displayName: "admin user",
+    role: "ผู้ดูแลระบบ",
+    active: true,
+  },
+];

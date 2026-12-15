@@ -62,7 +62,8 @@ export function mountAdminLayout({
   document.body.classList.add("admin-body");
   const contentId = "admin-main";
   const skip = h("a", { href: `#${contentId}`, class: "admin-skip-link focus-ring" }, labels.skipToContent);
-  const toggle = h("button", { type: "button", "aria-label": labels.toggleSidebar, class: "admin-topbar__toggle focus-ring" }, icon("menu", { size: 20 }));
+  // ปุ่ม hamburger ซ่อน/แสดงเมนูด้านข้าง · ชื่อปุ่มและ tooltip เปลี่ยนตามสถานะ
+  const toggle = h("button", { type: "button", class: "admin-topbar__toggle focus-ring" }, icon("menu", { size: 24 }));
   const userTrigger = h(
     "button",
     { type: "button", "aria-label": labels.userMenuLabel, class: "admin-topbar__user-trigger focus-ring" },
@@ -80,7 +81,7 @@ export function mountAdminLayout({
     userDropdown.el,
   );
   const sidebar = h("aside", { class: "admin-sidebar" }, h("nav", { "aria-label": labels.sidebarLabel }, menu.map((item) => sidebarItem(item, active))));
-  const header = pageHeader({ title, description, actions, breadcrumb });
+  let header = pageHeader({ title, description, actions, breadcrumb });
   const mainContent = h("div", { class: "admin-content" });
   const main = h("main", { id: contentId, tabIndex: -1, class: "admin-main" }, header, mainContent);
   const body = h("div", { class: "admin-shell__body" }, sidebar, main);
@@ -88,10 +89,21 @@ export function mountAdminLayout({
   const setCollapsed = (collapsed) => {
     shell.classList.toggle("admin-shell--sidebar-collapsed", collapsed);
     toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    const text = collapsed ? labels.showSidebar || labels.toggleSidebar : labels.hideSidebar || labels.toggleSidebar;
+    toggle.setAttribute("aria-label", text);
+    toggle.title = text;
   };
   setCollapsed(window.matchMedia("(width < 64rem)").matches);
   toggle.addEventListener("click", () => setCollapsed(!shell.classList.contains("admin-shell--sidebar-collapsed")));
   document.body.replaceChildren(skip, shell);
-  mainContent._adminLayout = { shell, sidebar, topbar, setCollapsed };
+  /** เปลี่ยนหัวหน้า (ชื่อ คำอธิบาย ปุ่ม breadcrumb) หลังโหลดข้อมูล โดยไม่วาดเมนูและแถบบนใหม่ */
+  const setHeader = (next = {}) => {
+    const updated = pageHeader({ title, description, actions, breadcrumb, ...next });
+    header.replaceWith(updated);
+    header = updated;
+  };
+  /** เปลี่ยนชื่อผู้ใช้มุมขวาบน */
+  const setUserName = (name) => { userTrigger.querySelector(".admin-topbar__user-name").textContent = name; };
+  mainContent._adminLayout = { shell, sidebar, topbar, setCollapsed, setHeader, setUserName };
   return mainContent;
 }

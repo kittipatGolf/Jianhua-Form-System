@@ -7,7 +7,7 @@ import { toApplicationPayload } from "../lib/format.js";
 import { messages } from "../messages.js";
 import { ApiError } from "./errors.js";
 
-async function request(path, { method = "GET", json, formData } = {}) {
+export async function request(path, { method = "GET", json, formData } = {}) {
   let res;
   try {
     res = await fetch(`${API_BASE.replace(/\/$/, "")}${path}`, {
@@ -41,6 +41,8 @@ export const getHomeContent = () => request("/content/home");
 export const getCurrentRound = () => request("/rounds/current");
 export const getRounds = () => request("/rounds");
 export const getFormOptions = () => request("/options");
+/** ฟอร์มสมัครที่เผยแพร่แล้วของรอบที่เปิดอยู่ (GET /api/application-form · ดู docs/form-schema.md) */
+export const getApplicationForm = () => request("/application-form");
 
 export function uploadFile(file) {
   const formData = new FormData();

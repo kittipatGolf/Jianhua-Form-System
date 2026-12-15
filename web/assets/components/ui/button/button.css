@@ -74,6 +74,13 @@
   background: transparent;
   color: var(--color-primary-text);
 }
+[data-theme="cms"] .btn--login {
+  min-height: var(--size-login-control);
+  border-radius: var(--radius-login);
+  background: var(--color-login-action);
+  color: var(--color-text-on-primary);
+  font-weight: var(--font-weight-medium);
+}
 @media (hover: hover) {
   .btn--primary:hover {
     background: var(--color-primary-hover);
@@ -89,6 +96,9 @@
     background: var(--color-success-dark);
   }
   .btn--danger:hover {
+    background: var(--color-danger-dark);
+  }
+  [data-theme="cms"] .btn--login:hover {
     background: var(--color-danger-dark);
   }
   .btn--light:hover,

@@ -55,8 +55,17 @@
   cursor: pointer;
 }
 .admin-topbar__toggle {
-  width: var(--size-control-height);
-  height: var(--size-control-height);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-button);
+  transition: background-color 150ms ease;
+}
+.admin-topbar__toggle > .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.admin-topbar__toggle:hover {
+  background: color-mix(in srgb, var(--color-text-on-primary) 14%, transparent);
 }
 .admin-topbar__spacer {
   flex: 1;

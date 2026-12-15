@@ -6,5 +6,8 @@
  */
 export const USE_MOCK = true;
 
+/** เปิดใช้ form renderer จาก schema ฝั่ง CMS · ปิดไว้จนกว่าเจ้าของงานตรวจรับ */
+export const USE_FORM_SCHEMA = false;
+
 /** ที่อยู่ของ PHP API เช่น "/api" (โดเมนเดียวกัน) หรือ "http://localhost:8080/api" */
 export const API_BASE = "/api";
