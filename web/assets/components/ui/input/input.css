@@ -1,0 +1,42 @@
+/*
+ * ช่องกรอกข้อความ (.control ใช้ร่วมกับปุ่มเปิด Select ด้วย) · คู่กับ input.js
+ */
+.control {
+  display: block;
+  width: 100%;
+  min-height: var(--size-control-height);
+  padding-inline: 0.75rem;
+  border: 1px solid var(--color-border-field);
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-input);
+  line-height: var(--font-line-height-body);
+  transition-property: color, background-color, border-color;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+.control::placeholder {
+  color: var(--color-text-muted);
+}
+.control:focus-visible {
+  outline: 2px solid transparent;
+  border-color: var(--color-primary-text);
+  box-shadow: var(--shadow-focus);
+}
+.control:read-only:not(:disabled):not(button) {
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
+}
+.control[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+.control:disabled {
+  cursor: not-allowed;
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+[data-theme="cms"] .control {
+  padding-inline: 0.875rem;
+}

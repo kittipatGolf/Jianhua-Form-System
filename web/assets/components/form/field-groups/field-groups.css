@@ -1,0 +1,62 @@
+/*
+ * จัดกลุ่มช่องในฟอร์ม: 3 คอลัมน์ (ชื่อ ที่อยู่ เชื้อชาติ) · ช่อง "ระบุ" · ค่าที่คำนวณให้ · สรุปที่อยู่
+ * ไม่มีไฟล์ JS ในโฟลเดอร์นี้: สร้าง DOM ใน js/form-engine/groups.js และ bind.js
+ */
+/* กลุ่มช่อง 3 คอลัมน์ (ชื่อ ที่อยู่ เชื้อชาติ/สัญชาติ/ศาสนา) */
+.grid-3 {
+  display: grid;
+  column-gap: var(--size-grid-gutter);
+  row-gap: 1rem;
+}
+@media (width >= 48rem) {
+  .grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.stack-4 {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+/* ช่อง "ระบุ" ใต้ตัวเลือก อื่นๆ */
+.other-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+/* ตัวยึดตำแหน่งช่องระบุ: ไม่นับเป็นช่องใน flex (ไม่เพิ่ม gap) */
+.other-slot {
+  display: contents;
+}
+
+/* ค่าที่คำนวณให้ (อายุ) */
+.readonly-box {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--size-control-height);
+  padding-inline: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: var(--font-size-input);
+  line-height: var(--font-line-height-body);
+}
+
+/* สรุปที่อยู่ที่คัดลอกมา */
+.address-summary {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-secondary);
+  line-height: var(--font-line-height-secondary);
+}

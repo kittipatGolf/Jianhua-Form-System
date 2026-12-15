@@ -1,0 +1,6 @@
+# ไฟล์ไบนารี: ห้ามแปลงท้ายบรรทัด
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary

@@ -1,0 +1,31 @@
+/*
+ * SectionCard: หัวข้อกลุ่มฟอร์ม · คู่กับ section-card.js
+ */
+.section-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-inline: calc(-1 * var(--size-module-padding-mobile));
+  padding: 0.75rem var(--size-module-padding-mobile);
+  background: var(--color-primary-subtle);
+}
+.section-card__no {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+.section-card__titles {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+@media (width >= 48rem) {
+  .section-card__head {
+    margin-inline: calc(-1 * var(--size-module-padding));
+    padding-inline: var(--size-module-padding);
+  }
+}

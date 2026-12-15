@@ -1,0 +1,16 @@
+/*
+ * Panel: กล่องพื้นเทาอ่อน · คู่กับ panel.js
+ */
+.panel {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  line-height: var(--font-line-height-body);
+}
+@media (width >= 48rem) {
+  .panel {
+    padding: 1rem 1.25rem;
+  }
+}

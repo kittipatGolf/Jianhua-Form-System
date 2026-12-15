@@ -1,26 +1,16 @@
 {
-  "name": "frontend",
-  "version": "0.1.0",
+  "name": "jianhua-form-system",
+  "version": "0.2.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.5.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "dev": "npx --yes http-server web -p 8000 -c-1",
+    "lint": "eslint web",
+    "test": "node --test --no-warnings \"web/tests/*.test.js\""
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@eslint/js": "^10",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "globals": "^17"
   }
 }

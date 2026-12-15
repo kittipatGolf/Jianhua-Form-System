@@ -1,0 +1,5 @@
+.textarea {
+  min-height: calc(var(--size-control-height) * 2.6667);
+  padding-block: 0.5rem;
+  resize: vertical;
+}

@@ -1,0 +1,177 @@
+/*
+ * FileUpload: แนบไฟล์ 1 ไฟล์ · คู่กับ file-upload.js
+ */
+.upload {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.upload__box {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  transition-property: color, background-color, border-color;
+  transition-duration: 150ms;
+}
+.upload__box[data-state="empty"] {
+  border-style: dashed;
+  border-color: var(--color-border-field);
+}
+.upload--invalid .upload__box {
+  border-color: var(--color-danger);
+}
+.upload__box[data-state="dragover"] {
+  border-style: solid;
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+.upload__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  text-align: center;
+}
+.upload__circle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--size-touch-target);
+  height: var(--size-touch-target);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-text);
+}
+.upload__circle--done {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+.upload__texts {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+/* ชื่อไฟล์ + สถานะในแถวที่แนบแล้ว (กว้างตามเนื้อหา) */
+.upload__info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.upload__info .upload__name {
+  flex: none;
+}
+.upload__busy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.upload__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.upload__row > .icon {
+  color: var(--color-primary-text);
+}
+.upload__name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.upload__bar {
+  width: 100%;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+}
+.upload__bar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-primary);
+}
+.upload__done {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.upload__file {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+}
+.upload__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--color-success);
+  font-size: var(--font-size-caption);
+  line-height: var(--font-line-height-caption);
+}
+.upload__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+@media (width >= 48rem) {
+  .upload__empty {
+    flex-direction: row;
+    text-align: start;
+  }
+  .upload__done {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* ---------- variant="drop" (Figma S11 หน้าชำระเงิน) ---------- */
+.upload--drop .upload__box {
+  padding: 0.75rem;
+  border-radius: var(--radius-input);
+  border-color: var(--color-border-field);
+}
+.upload--drop .upload__box[data-state="empty"],
+.upload--drop .upload__box[data-state="dragover"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border-width: 1.5px;
+}
+.upload__drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+.upload__drop-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-text);
+}
+.upload__pick {
+  min-height: 0;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-label);
+  line-height: var(--font-line-height-label);
+  text-decoration-line: underline;
+  vertical-align: baseline;
+}
+.upload__thumb {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  place-items: center;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}

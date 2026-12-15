@@ -1,0 +1,52 @@
+/*
+ * BankAccountCard: ค่าสมัคร + บัญชีโรงเรียน · คู่กับ bank-account-card.js
+ */
+.bank-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.bank-card__fee {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.bank-card__fee-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bank-card__fee-label .icon,
+.bank-card__amount {
+  color: var(--color-primary-text);
+}
+.bank-card__account {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+.bank-card__account dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.bank-card__account .btn {
+  align-self: flex-start;
+}
+@media (width >= 48rem) {
+  .bank-card__account {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .bank-card__account .btn {
+    align-self: auto;
+  }
+}
