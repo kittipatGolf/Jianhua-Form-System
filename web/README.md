@@ -1,7 +1,7 @@
-# เว็บฝั่งผู้ปกครอง (HTML + CSS + JavaScript ธรรมดา)
+# เว็บสมัครเรียนและหลังบ้าน (HTML + CSS + JavaScript ธรรมดา)
 
-ย้ายจาก Next.js ใน `src/` มาเป็นไฟล์ธรรมดา ไม่ต้อง build ไม่ต้องใช้ npm
-หน้าตาและการทำงานเหมือนเดิมทุกหน้า (S01–S13 และหน้าพิมพ์) · ฝั่ง CMS มีรากฐานธีม/component ใน `web/` แล้ว แต่หน้าทำงานจริงยังอยู่ใน `src/`
+ย้ายจาก Next.js มาเป็นไฟล์ธรรมดาครบแล้ว ไม่ต้อง build (โค้ด Next.js เดิมใน `src/` ถูกลบแล้ว ดูย้อนหลังได้ใน git)
+ฝั่งผู้ปกครอง (S01–S13 และหน้าพิมพ์) และหลังบ้าน `/admin/` อยู่ในโฟลเดอร์นี้ทั้งหมด · ทดสอบด้วย `npm test` (ไฟล์ใน `web/tests/`)
 
 ## วิธีเปิด
 
@@ -39,7 +39,7 @@ npx --yes http-server web -p 8000 -c-1
 | `/status/payment.html` | S23 ชำระเงิน/แนบหลักฐานจากหน้าสถานะ |
 | `/status/slip-sent.html` | S25 ส่งหลักฐานการชำระเงินแล้ว |
 | `/status/handover-done.html` | S26 มอบตัวเรียบร้อย |
-| `/admin/dev-ui.html` | หน้าแสดง component และโครง CMS สำหรับนักพัฒนาเท่านั้น **ไม่ต้อง deploy** |
+| `/dev/ui.html` | หน้าแสดง component และโครง CMS สำหรับนักพัฒนาเท่านั้น **ไม่ต้อง deploy** |
 
 ลำดับตาม Figma flow v2:
 
@@ -52,7 +52,7 @@ npx --yes http-server web -p 8000 -c-1
 ```
 web/
 ├─ index.html, apply/*.html   ส่วนหัว/ส่วนท้าย/หัวเรื่องเขียนใน HTML · เนื้อหาสร้างจาก JS ของหน้า
-├─ admin/dev-ui.html          ตัวอย่างรากฐาน CMS (development only)
+├─ dev/ui.html                ตัวอย่าง component/CMS (development only · ตัดโฟลเดอร์ dev ออกตอน deploy)
 ├─ images/  mock/  favicon.ico
 └─ assets/
    ├─ fonts/   Kanit (ไฟล์เดียวกับที่ next/font ใช้)
@@ -63,11 +63,11 @@ web/
    │  └─ pages.css, admin.css   ระยะเฉพาะหน้าฝั่ง user / CMS
    ├─ components/     1 component = 1 โฟลเดอร์ มี <ชื่อ>.js (สร้าง DOM) คู่กับ <ชื่อ>.css (หน้าตา)
    │  ├─ components.css   รวม @import CSS ของทุก component (หน้า HTML ลิงก์ไฟล์นี้ไฟล์เดียว)
-   │  ├─ ui/         ชิ้นพื้นฐาน ไม่เรียก api (เทียบ src/components/ui)
+   │  ├─ ui/         ชิ้นพื้นฐาน ไม่เรียก api
    │  │              button input select date-picker radio checkbox alert badge panel skeleton
    │  │              modal confirm-modal toast stepper copy-button result-state numbered-steps status-steps
    │  │              switch radio-card card dropdown-menu tabs table pagination
-   │  ├─ form/       ชิ้นของฟอร์ม (เทียบ src/components/form)
+   │  ├─ form/       ชิ้นของฟอร์ม
    │  │              field field-groups form-sheet section-card footer-action-bar doc-checklist-item
    │  │              file-upload photo-upload signature-field bank-account-card review-section
    │  │              step-head qr-payment-card
@@ -110,6 +110,7 @@ web/
 - สี ขนาดตัวอักษร มุมโค้ง: `assets/css/tokens.css` (ห้าม hard-code ใน CSS อื่น ใช้ `var(--…)`)
 - หน้าตาของ component ตัวใดตัวหนึ่ง: `assets/components/<กลุ่ม>/<ชื่อ>/<ชื่อ>.css`
 - ต่อ backend จริง: ตั้ง `USE_MOCK = false` ใน `assets/js/config.js` (เรียก `/api/*` ที่โดเมนเดียวกัน)
+- โหมด mock อ่าน/เขียน localStorage ตรง ๆ ไม่มีการหน่วงเวลา · หน้า CMS วาดโครงหน้า (เมนู หัวหน้า ตัวกรอง หัวตาราง) ทันที แล้วแสดง skeleton เฉพาะส่วนข้อมูลด้วย `loadInto()` ใน `assets/js/admin/page-states.js`
 
 ## API หน้าตรวจสอบสถานะ
 
@@ -117,6 +118,45 @@ web/
 - mock ค้นใน `jianhua:mock:applications` จาก `application.form.student.name` โดยตัดช่องว่างหัวท้ายและไม่สนตัวพิมพ์
 - HTTP ใช้ endpoint ชั่วคราว `GET /applications/search?firstName=&lastName=` ซึ่งยังต้องยืนยันกับทีม PHP
 - ถ้าพบชื่อเดียวกันหลายใบ หน้าเว็บแสดงใบที่ `createdAt` ล่าสุด
+
+## หน้า CMS (`/admin/`)
+
+| หน้า | ไฟล์ | ใช้ทำอะไร |
+| --- | --- | --- |
+| `/admin/login.html` | `pages/admin/login.js` | เข้าสู่ระบบ (ทุกหน้าอื่นพาไปที่นี่ถ้ายังไม่ login) |
+| `/admin/` | `pages/admin/index.js` | ภาพรวม (ซ่อนในเมนูตาม `SHOW_DASHBOARD`) |
+| `/admin/applications.html` · `application.html?id=` | `applications.js` · `application.js` | รายการใบสมัคร, Export, ตรวจใบสมัครและหลักฐาน |
+| `/admin/rounds.html` · `round.html?year=` | `rounds.js` · `round.js` | รอบรับสมัคร และตั้งค่ารอบ |
+| `/admin/forms.html` | `forms.js` | รายการฟอร์ม สร้าง คัดลอก ลบ |
+| `/admin/form-edit.html?id=` (`&tab=conditions`) | `form-edit.js` + `admin/form-editor/` | ตัวแก้ฟอร์ม: ขั้น Section Group ช่อง 22 ชนิด และเงื่อนไข |
+| `/admin/form-preview.html?id=&step=` | `form-preview.js` | ดูตัวอย่างฟอร์ม (iframe ของ `/apply/form.html?preview=`) สลับคอม/มือถือ |
+| `/admin/content.html` | `content.js` | เนื้อหาหน้าแรก |
+| `/admin/users.html` | `users.js` | ผู้ใช้หลังบ้าน |
+| `/admin/coming-soon.html?menu=` · `404.html` | `coming-soon.js` · `not-found.js` | เมนูที่ยังไม่มีแบบ · ไม่พบหน้า |
+
+โปรไฟล์และเปลี่ยนรหัสผ่านเป็น popup จากเมนูผู้ใช้มุมขวาบนทุกหน้า (`admin/account.js`)
+
+### ฟอร์มสมัครจาก schema (`USE_FORM_SCHEMA`)
+
+- ค่าตั้งต้น `false` ใน `assets/js/config.js`: ฟอร์มผู้สมัครใช้ขั้นเดิมใน `apply/step-views.js`
+- `true`: `/apply/form.html?step=` โหลดฟอร์มที่เผยแพร่ผ่าน `getApplicationForm()` แล้วแสดงด้วย `form-engine/render.js` (ขั้นที่ id ตรงกับ general/student/family/other) · ยังไม่ได้ทดสอบจนส่งใบสมัคร
+- หน้าตัวอย่างของ CMS ใช้ renderer เดียวกันเสมอ ไม่ขึ้นกับสวิตช์นี้
+
+## Seed ข้อมูล CMS (โหมด mock)
+
+เปิด `/dev/ui.html` แล้วกด “สร้างข้อมูลตัวอย่าง CMS” หรือเรียกใน DevTools Console:
+
+```js
+await seedCmsData()
+```
+
+ได้ใบสมัคร 28 ใบครบทุกสถานะ, รอบ 3 ปี และฟอร์ม 4 ฟอร์ม โดยลบเฉพาะ seed ชุดเดิม ไม่ลบใบสมัครที่ผู้ใช้สร้างเอง
+
+บัญชีทดสอบ CMS ในโหมด mock (เก็บต้นทางไว้ใน `assets/js/api/mock-data.js`):
+
+- ชื่อเข้าใช้งาน `admin`
+- รหัสผ่าน `1234` (ผู้ใช้ที่เพิ่มใน `/admin/users.html` ใช้รหัสตั้งต้นเดียวกัน)
+- ถ้าเคย seed หรือเปลี่ยนรหัสไว้ก่อนหน้า ให้กด seed อีกครั้ง บัญชีตั้งต้นจะกลับเป็นค่านี้
 
 ## Seed สถานะ S21a–f (โหมด mock)
 
@@ -148,6 +188,8 @@ await seedStatusApplications()
 | `jianhua:apply-session` | sessionStorage | **ใหม่** จำข้ามหน้า: ตอบเรื่องร่างแล้วหรือยัง · สถานะร่าง · ส่งแล้ว |
 | `jianhua:flash-toast` | sessionStorage | **ใหม่** toast ที่ต้องแสดงหลังเปลี่ยนหน้า |
 | `jianhua:mock:applications` | localStorage | ใบสมัครของ mock (key เดิม) |
+| `jianhua:mock:admin:forms` / `jianhua:mock:admin:users` / `jianhua:mock:home-content` | localStorage | ฟอร์ม ผู้ใช้หลังบ้าน และเนื้อหาหน้าแรกของ CMS (mock) |
+| `jianhua:preview:<formId>` | sessionStorage | คำตอบในหน้าดูตัวอย่างฟอร์ม (ไม่ส่งจริง) |
 | IndexedDB `jianhua-mock-files` | IndexedDB | **ใหม่** ไฟล์ที่แนบในโหมด mock |
 
 ## สิ่งที่ต่างจากเว็บเดิม (ตั้งใจ)
@@ -157,4 +199,4 @@ await seedStatusApplications()
 - โหมด mock: ไฟล์แนบเก็บใน IndexedDB (url `mockfile:<id>`) แทน `blob:` URL เพราะ `blob:` หายทุกครั้งที่เปลี่ยนหน้า
   ผลข้างเคียง: เปิดแท็บใหม่แล้วกด "กรอกต่อ" ไฟล์ยังอยู่ (เว็บเดิมต้องแนบใหม่)
 - ขั้นที่ไม่มีอยู่จริง (`form.html?step=xxx`) พาไปหน้าเตรียมเอกสาร (เว็บเดิมแสดง 404)
-- หน้า `/dev/ui` (ตัวอย่าง component) ยังไม่ได้ย้ายมา
+- ตอน deploy ให้ตัดโฟลเดอร์ `web/dev/` ออกทั้งโฟลเดอร์
