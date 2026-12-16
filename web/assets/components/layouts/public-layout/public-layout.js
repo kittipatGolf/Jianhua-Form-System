@@ -19,3 +19,15 @@ export function initLayout() {
   for (const el of document.querySelectorAll("[data-keep-words]")) el.replaceChildren(keepWords(el.textContent));
   toast.showFlash();
 }
+
+/**
+ * เปลี่ยนหัวเรื่องหน้า (h1) ข้อความแถบบน และ <title> หลังโหลดข้อมูล
+ * ใช้เมื่อหัวเรื่องไม่ได้มาจาก content.js ตรงๆ เช่น หน้าดูตัวอย่างฟอร์มที่ปีการศึกษามาจากรอบที่ผูกกับฟอร์ม
+ */
+export function setPageHeading({ title, tagline }) {
+  const heading = document.querySelector("h1");
+  if (title && heading) heading.replaceChildren(heading.hasAttribute("data-keep-words") ? keepWords(title) : title);
+  if (title) document.title = title;
+  const bar = document.querySelector('[data-content="site.headerTagline"]');
+  if (tagline && bar) bar.textContent = tagline;
+}
