@@ -7,11 +7,6 @@ import { button } from "../../components/ui/button/button.js";
 
 const MENU_LABELS = {
   dashboard: adminContent.menu.dashboard,
-  "school-info": adminContent.menu.schoolInfo,
-  organization: adminContent.menu.organization,
-  "student-stats": adminContent.menu.studentStats,
-  news: adminContent.menu.news,
-  achievements: adminContent.menu.achievements,
 };
 
 export async function mountMessagePage(copy) {

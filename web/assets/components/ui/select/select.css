@@ -45,6 +45,13 @@
   background: var(--color-surface);
   box-shadow: var(--shadow-overlay);
 }
+/* เปิดขึ้นบนเมื่อที่ด้านล่างไม่พอ (select.js placePanel) */
+.select__panel--up {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: 0.25rem;
+}
 .select__search {
   padding: 0.5rem;
   border-bottom: 1px solid var(--color-border);

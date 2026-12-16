@@ -19,14 +19,5 @@ export function getAdminMenu({ showDashboard = SHOW_DASHBOARD } = {}) {
         { id: "content", label: menu.homeContent, href: ADMIN_ROUTES.content },
       ],
     },
-    { type: "header", label: menu.schoolHeader },
-    { type: "parent", id: "school-info", label: menu.schoolInfo, href: ADMIN_ROUTES.schoolInfo, children: [] },
-    { type: "parent", id: "organization", label: menu.organization, href: ADMIN_ROUTES.organization, children: [] },
-    { type: "item", id: "student-stats", label: menu.studentStats, href: ADMIN_ROUTES.studentStats },
-    { type: "header", label: menu.newsHeader },
-    { type: "item", id: "news", label: menu.news, href: ADMIN_ROUTES.news },
-    { type: "item", id: "achievements", label: menu.achievements, href: ADMIN_ROUTES.achievements },
-    { type: "header", label: menu.adminHeader },
-    { type: "item", id: "users", label: menu.users, href: ADMIN_ROUTES.users },
   ].filter(Boolean);
 }

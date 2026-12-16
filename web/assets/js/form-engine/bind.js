@@ -8,6 +8,7 @@ import { OTHER_LABEL, OTHER_VALUE } from "../lib/data.js";
 import { messages } from "../messages.js";
 import { field, formRow } from "../../components/form/field/field.js";
 import { createFileUpload } from "../../components/form/file-upload/file-upload.js";
+import { createMultiFileUpload } from "../../components/form/multi-file-upload/multi-file-upload.js";
 import { createPhotoUpload } from "../../components/form/photo-upload/photo-upload.js";
 import { createSignature } from "../../components/form/signature-field/signature-field.js";
 import { createCheckbox } from "../../components/ui/checkbox/checkbox.js";
@@ -158,7 +159,7 @@ function toDisplay(v) {
  * เลือกไฟล์แล้วอัปโหลดทันที เก็บ FileRef ใน store · อัปโหลดไม่สำเร็จ = ค่าเดิมไม่เปลี่ยน + แสดงข้อความ
  * ผลอัปโหลดที่มาช้ากว่าการเลือกครั้งใหม่ถูกทิ้ง
  */
-export function uploadField(store, path, { layout = "row", label, required = true, helper, divider, kind = "file", accept, maxSizeMB, variant, hint } = {}) {
+export function uploadField(store, path, { layout = "row", label, required = true, helper, divider, kind = "file", accept, maxSizeMB, variant, hint, caption } = {}) {
   let pending = null;
   let latest = 0;
   const change = (file) => {
@@ -186,7 +187,8 @@ export function uploadField(store, path, { layout = "row", label, required = tru
     );
   };
 
-  const create = kind === "photo1in" ? createPhotoUpload : createFileUpload;
+  // photo1in = รูปถ่าย 1 นิ้วของฟอร์มสมัคร · photo = ช่องรูปที่แอดมินเพิ่มเอง (กรอบเดียวกัน แต่ข้อความและขนาดไฟล์ตามช่อง)
+  const create = kind === "photo1in" || kind === "photo" ? createPhotoUpload : createFileUpload;
   const row = wrap(layout, {
     id: idOf(path),
     label,
@@ -198,6 +200,7 @@ export function uploadField(store, path, { layout = "row", label, required = tru
         id: p.id,
         variant,
         hint,
+        caption: kind === "photo" ? caption : undefined,
         accept,
         maxSizeMB,
         ariaLabelledby: p.labelId,
@@ -229,6 +232,75 @@ export function uploadField(store, path, { layout = "row", label, required = tru
   };
   sync(store, path, row, (v) => {
     if (!pending) row.control.setValue(display(v), false);
+  });
+  return row;
+}
+
+/**
+ * แนบได้หลายไฟล์ (สูงสุด maxFiles) · เก็บ FileRef[] ใน store
+ * เลือกแล้วอัปโหลดทีละไฟล์ (ไฟล์ที่กำลังอัปโหลดแสดงในรายการ) · ไฟล์ที่อัปโหลดไม่สำเร็จไม่ถูกเพิ่ม + แสดงข้อความ
+ */
+export function multiUploadField(store, path, { layout = "row", label, required = true, helper, divider, accept, maxSizeMB, maxFiles = 3, hint } = {}) {
+  let uploading = [];
+  const urls = new Map(); // url เดิม → url ที่เปิดได้ (mock: ไฟล์ใน IndexedDB)
+  const current = () => (Array.isArray(store.get(path)) ? store.get(path) : []);
+  const items = () => [
+    ...current().map((ref) => ({ name: ref.name, size: ref.size, url: urls.get(ref.url) ?? (store.resolveUrl ? "" : ref.url) })),
+    ...uploading.map((file) => ({ name: file.name, size: file.size, uploading: true })),
+  ];
+  const refresh = () => row.control.setItems(items());
+
+  const row = wrap(layout, {
+    id: idOf(path),
+    label,
+    required,
+    helper,
+    divider,
+    control: (p) =>
+      createMultiFileUpload({
+        id: p.id,
+        accept,
+        maxSizeMB,
+        maxFiles,
+        hint,
+        ariaLabelledby: p.labelId,
+        ariaRequired: p.ariaRequired,
+        describedBy: p.describedBy,
+        onAdd: async (files) => {
+          row.control.setUploadError(null);
+          if (!store.upload) { store.set(path, [...current(), ...files]); return; }
+          uploading = [...uploading, ...files];
+          refresh();
+          let failed = false;
+          for (const file of files) {
+            try {
+              const ref = await store.upload(file);
+              store.set(path, [...current(), ref]);
+            } catch {
+              failed = true;
+            }
+            uploading = uploading.filter((item) => item !== file);
+            refresh();
+          }
+          if (failed) row.control.setUploadError(messages.uploadFailed);
+          store.touch(path);
+        },
+        onRemove: (index) => {
+          store.set(path, current().filter((_, i) => i !== index));
+          store.touch(path);
+        },
+        onBlur: () => store.touch(path),
+      }),
+  });
+  store.watch(() => {
+    // url ที่ต้องแปลงก่อนเปิด: แสดงชื่อก่อน แล้วเติมลิงก์เมื่อได้ url
+    if (store.resolveUrl) current().forEach((ref) => {
+      if (!ref.url || urls.has(ref.url)) return;
+      urls.set(ref.url, "");
+      store.resolveUrl(ref.url).then((url) => { if (url) { urls.set(ref.url, url); refresh(); } });
+    });
+    refresh();
+    row.setError(store.error(path));
   });
   return row;
 }

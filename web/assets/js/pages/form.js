@@ -20,7 +20,7 @@ import { stepper } from "../../components/ui/stepper/stepper.js";
 import { footerActionBar } from "../../components/form/footer-action-bar/footer-action-bar.js";
 import { formSheet } from "../../components/form/form-sheet/form-sheet.js";
 import { h, navigate } from "../lib/dom.js";
-import { initLayout } from "../../components/layouts/public-layout/public-layout.js";
+import { initLayout, setPageHeading } from "../../components/layouts/public-layout/public-layout.js";
 
 const VIEWS = { general: generalStep, student: studentStep, family: familyStep, other: otherStep };
 
@@ -91,6 +91,7 @@ async function previewPage(formId) {
     app.append(alert({ type: "danger", title: content.preview.notFound, text: errorMessage(error) }));
     return;
   }
+  setPageHeading({ title: content.preview.title(schema.year), tagline: content.preview.tagline(schema.year) });
   const steps = schema.steps.filter((item) => !item.fixed);
   const index = Math.min(Math.max(Number(slug) || 0, 0), Math.max(steps.length - 1, 0));
   const current = steps[index];

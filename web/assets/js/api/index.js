@@ -3,11 +3,13 @@
  * สลับข้อมูลจำลอง / backend จริงที่ config.js (USE_MOCK)
  */
 import { USE_MOCK } from "../config.js";
+import { normalizeFormSchema } from "../form-engine/schema.js";
 import * as http from "./http.js";
 import * as mock from "./mock.js";
 import * as adminHttp from "./admin-http.js";
 import * as adminMock from "./admin-mock.js";
 
+// ฟอร์มที่ได้จาก API แปลงเป็นรูปแบบล่าสุดเสมอ (Section ใช้ items รายการเดียว · ดู form-engine/schema.js)
 const impl = USE_MOCK ? mock : http;
 const adminImpl = USE_MOCK ? adminMock : adminHttp;
 
@@ -20,7 +22,7 @@ export const getRounds = () => impl.getRounds();
 /** ตัวเลือกของฟอร์มสมัคร */
 export const getFormOptions = () => impl.getFormOptions();
 /** ฟอร์มสมัคร (schema) ที่เผยแพร่แล้วของรอบที่เปิดอยู่ · ใช้เมื่อ USE_FORM_SCHEMA = true */
-export const getApplicationForm = () => impl.getApplicationForm();
+export const getApplicationForm = () => impl.getApplicationForm().then(normalizeFormSchema);
 /** อัปโหลดไฟล์ 1 ไฟล์ คืน FileRef {id, name, size, mime, url} */
 export const uploadFile = (file) => impl.uploadFile(file);
 /** ส่งใบสมัคร คืน { id, no } เช่น no = "JH2570-000123" */
@@ -54,12 +56,12 @@ export const listAdminRounds = () => adminImpl.listAdminRounds();
 export const getAdminRound = (year) => adminImpl.getAdminRound(year);
 export const createAdminRound = (round) => adminImpl.createAdminRound(round);
 export const updateAdminRound = (year, round) => adminImpl.updateAdminRound(year, round);
-export const listAdminForms = () => adminImpl.listAdminForms();
-export const getAdminForm = (id) => adminImpl.getAdminForm(id);
-export const createAdminForm = (form) => adminImpl.createAdminForm(form);
-export const updateAdminForm = (id, form) => adminImpl.updateAdminForm(id, form);
+export const listAdminForms = () => adminImpl.listAdminForms().then((forms) => forms.map(normalizeFormSchema));
+export const getAdminForm = (id) => adminImpl.getAdminForm(id).then(normalizeFormSchema);
+export const createAdminForm = (form) => adminImpl.createAdminForm(form).then(normalizeFormSchema);
+export const updateAdminForm = (id, form) => adminImpl.updateAdminForm(id, form).then(normalizeFormSchema);
 export const publishAdminForm = (id) => adminImpl.publishAdminForm(id);
-export const copyAdminForm = (id, payload) => adminImpl.copyAdminForm(id, payload);
+export const copyAdminForm = (id, payload) => adminImpl.copyAdminForm(id, payload).then(normalizeFormSchema);
 export const deleteAdminForm = (id) => adminImpl.deleteAdminForm(id);
 export const getAdminHomeContent = () => adminImpl.getAdminHomeContent();
 export const updateAdminHomeContent = (value) => adminImpl.updateAdminHomeContent(value);
