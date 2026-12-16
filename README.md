@@ -40,3 +40,9 @@ npm run lint
 ```
 
 กรณี error ให้ส่ง HTTP status ที่เหมาะสม (400, 401, 404, 422, 500) พร้อม `"success": false` และ `message`
+
+## สำหรับทีม backend
+
+- ไฟล์ไหนคืออะไร (endpoint ทั้งหมด ตัวจำลอง backend ข้อมูลตัวอย่าง รหัส error) และสิ่งที่เปลี่ยนรอบล่าสุด: [web/README.md → สำหรับทีม backend](web/README.md#สำหรับทีม-backend-ไฟล์ไหนคืออะไร)
+- โครงฟอร์มที่หลังบ้านสร้าง และสิ่งที่ server ต้องตรวจซ้ำ: [docs/form-schema.md](docs/form-schema.md)
+- เรื่องที่ยังรอยืนยันก่อนเปิดใช้งานจริง: [docs/TODO-design.md](docs/TODO-design.md)
