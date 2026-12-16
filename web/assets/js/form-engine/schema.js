@@ -53,7 +53,7 @@ export function createSchemaField(type, overrides = {}) {
 }
 
 const f = (id, type, label, required = false, settings = {}) => createSchemaField(type, { id, label, required, core: true, settings });
-const section = (id, title, fields, description = "") => ({ id, title, description, fields });
+const section = (id, title, items, description = "") => ({ id, title, description, items });
 
 export function createDefaultApplicationSchema({ id = "form-new", name = "ฟอร์มรับสมัครใหม่", status = "draft", year = null } = {}) {
   return {
@@ -78,11 +78,35 @@ export function createDefaultApplicationSchema({ id = "form-new", name = "ฟอ
   };
 }
 
+/* ---------- รายการใน Section ----------
+ * section.items = รายการเดียวเรียงตามที่ผู้ปกครองเห็น: ช่อง (field object) หรือ Group { kind: "group", id, title, fields[] }
+ * ข้อมูลรุ่นเก่าเก็บแยก section.fields / section.groups → normalizeFormSchema() แปลงเป็น items
+ * (ช่องก่อน ตามด้วย Group ตามที่หน้าผู้ปกครองเคยแสดง) · ทุกที่ที่อ่าน Section ใช้ sectionItems() / sectionFields()
+ */
+export const isGroup = (item) => item?.kind === "group";
+
+/** รายการใน Section ตามลำดับ (รองรับข้อมูลรุ่นเก่าที่ยังไม่ได้แปลง) */
+export function sectionItems(section) {
+  if (Array.isArray(section?.items)) return section.items;
+  return [...(section?.fields || []), ...(section?.groups || []).map((group) => ({ ...group, kind: "group" }))];
+}
+
+/** ช่องทั้งหมดใน Section ตามลำดับ (รวมช่องใน Group) */
+export const sectionFields = (section) => sectionItems(section).flatMap((item) => (isGroup(item) ? item.fields || [] : [item]));
+
+/** แปลงฟอร์มรุ่นเก่า (fields/groups) เป็น items · แก้ในตัว schema แล้วคืนตัวเดิม */
+export function normalizeFormSchema(schema) {
+  (schema?.steps || []).forEach((step) => (step.sections || []).forEach((item) => {
+    if (Array.isArray(item.items)) return;
+    item.items = sectionItems(item);
+    delete item.fields;
+    delete item.groups;
+  }));
+  return schema;
+}
+
 export function schemaFields(schema) {
-  return (schema.steps || []).flatMap((step) => (step.sections || []).flatMap((item) => [
-    ...(item.fields || []),
-    ...(item.groups || []).flatMap((group) => group.fields || []),
-  ]));
+  return (schema.steps || []).flatMap((step) => (step.sections || []).flatMap(sectionFields));
 }
 
 export function validateFormSchema(schema) {
@@ -97,7 +121,8 @@ export function validateFormSchema(schema) {
     if (!String(step.title || "").trim()) errors.push(`steps[${stepIndex}].title is required`);
     (step.sections || []).forEach((item, sectionIndex) => {
       addId(item.id, `steps[${stepIndex}].sections[${sectionIndex}]`);
-      [...(item.fields || []), ...(item.groups || []).flatMap((group) => group.fields || [])].forEach((field, fieldIndex) => {
+      sectionItems(item).filter(isGroup).forEach((group) => addId(group.id, `group ${group.title || ""}`));
+      sectionFields(item).forEach((field, fieldIndex) => {
         addId(field.id, `field[${fieldIndex}]`);
         if (!fieldType(field.type)) errors.push(`unknown field type: ${field.type}`);
         if (!String(field.label || "").trim()) errors.push(`${field.id || "field"}.label is required`);
@@ -146,7 +171,7 @@ export function schemaOrder(schema) {
   let index = 0;
   (schema?.steps || []).forEach((step) => (step.sections || []).forEach((section) => {
     order.set(section.id, index++);
-    [...(section.fields || []), ...(section.groups || []).flatMap((group) => group.fields || [])].forEach((field) => order.set(field.id, index++));
+    sectionFields(section).forEach((field) => order.set(field.id, index++));
   }));
   return order;
 }

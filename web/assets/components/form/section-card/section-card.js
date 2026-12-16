@@ -19,3 +19,11 @@ export function sectionCard({ no, title, children }) {
     h("div", {}, children),
   );
 }
+
+/** เปลี่ยนเลขของ sectionCard ที่สร้างแล้ว (เช่น นับใหม่เมื่อมี Section ถูกซ่อนด้วยเงื่อนไข) */
+export function setSectionCardNo(section, no) {
+  const badge = section.querySelector(":scope > .section-card__head > .section-card__no");
+  const srText = section.querySelector(":scope > .section-card__head .sr-only");
+  if (badge) badge.textContent = String(no);
+  if (srText) srText.textContent = `${no}. `;
+}
