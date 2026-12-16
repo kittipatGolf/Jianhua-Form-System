@@ -190,7 +190,7 @@ function fieldElement(item, store, ctx) {
       return row.el;
     }
     // อัปโหลดไฟล์ = กล่องลากไฟล์ + รายชื่อไฟล์ · อัปโหลดรูป = กรอบรูปพร้อมรูปตัวอย่าง (แบบรูปชุดนักเรียน 1 นิ้ว)
-    // จำนวนสูงสุด (maxFiles) มากกว่า 1 = แนบได้หลายไฟล์ เก็บเป็น array · ช่องหลักของระบบแนบได้ 1 ไฟล์เสมอ (ค่าเป็น FileRef เดียว)
+    // อัปโหลดไฟล์ที่ตั้งจำนวนสูงสุด (maxFiles) มากกว่า 1 = แนบได้หลายไฟล์ เก็บเป็น array · อัปโหลดรูปแนบได้ทีละ 1 รูปเสมอ · ช่องหลักของระบบแนบได้ 1 ไฟล์เสมอ (ค่าเป็น FileRef เดียว)
     case "file": {
       const accept = (s.accept || []).map((kind) => ACCEPT_MIME[kind] || `.${kind}`).join(",");
       const hint = `รองรับ ${(s.accept || []).map((kind) => kind.toUpperCase()).join(", ")} ขนาดไม่เกิน ${s.maxMb} MB`;
@@ -199,7 +199,6 @@ function fieldElement(item, store, ctx) {
     }
     case "image": {
       const hint = `รองรับ JPG, PNG ขนาดไม่เกิน ${s.maxMb} MB`;
-      if (!item.core && (s.maxFiles || 1) > 1) return multiUploadField(store, path, { ...common, accept: ".jpg,.jpeg,.png", maxSizeMB: s.maxMb || undefined, maxFiles: s.maxFiles, hint }).el;
       return uploadField(store, path, { ...common, kind: "photo", caption: "ยังไม่มีรูป", maxSizeMB: s.maxMb || undefined, hint }).el;
     }
     case "signature":

@@ -5,7 +5,6 @@ export const FIELD_DEFAULTS = Object.freeze({
   longTextMax: 500,
   fileMaxMb: 5,
   fileMaxCount: 3,
-  imageMaxCount: 1,
   timeMin: "08:00",
   timeMax: "17:00",
 });
@@ -23,7 +22,7 @@ export const FIELD_TYPES = Object.freeze([
   { id: "phone", label: "เบอร์โทร", category: "basic", defaults: {} },
   { id: "email", label: "อีเมล", category: "basic", defaults: {} },
   { id: "file", label: "อัปโหลดไฟล์", category: "basic", defaults: { accept: ["pdf", "jpg", "png"], maxMb: FIELD_DEFAULTS.fileMaxMb, maxFiles: FIELD_DEFAULTS.fileMaxCount } },
-  { id: "image", label: "อัปโหลดรูป", category: "basic", defaults: { accept: ["jpg", "png"], maxMb: FIELD_DEFAULTS.fileMaxMb, maxFiles: FIELD_DEFAULTS.imageMaxCount } },
+  { id: "image", label: "อัปโหลดรูป", category: "basic", defaults: { accept: ["jpg", "png"], maxMb: FIELD_DEFAULTS.fileMaxMb } },
   { id: "signature", label: "ลายเซ็น", category: "basic", defaults: {} },
   { id: "acceptance", label: "ยอมรับเงื่อนไข", category: "basic", requiredLocked: true, defaults: { text: "ข้าพเจ้ายอมรับเงื่อนไข", documentUrl: "" } },
   { id: "heading", label: "หัวข้อ / คำอธิบาย", category: "basic", hasRequired: false, defaults: { content: "" } },
