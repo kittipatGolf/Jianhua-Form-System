@@ -1,6 +1,6 @@
 import { h } from "../../lib/dom.js";
 import { downloadUtf8Csv, flattenForCsv } from "../../lib/csv.js";
-import { listAdminApplications, listAdminRounds } from "../../api/index.js";
+import { getFormOptions, listAdminApplications, listAdminRounds } from "../../api/index.js";
 import { badge } from "../../../components/ui/badge/badge.js";
 import { button } from "../../../components/ui/button/button.js";
 import { card } from "../../../components/ui/card/card.js";
@@ -10,7 +10,7 @@ import { createSelect } from "../../../components/ui/select/select.js";
 import { skeleton } from "../../../components/ui/skeleton/skeleton.js";
 import { table } from "../../../components/ui/table/table.js";
 import { adminContent } from "../../admin/content.js";
-import { adminGrade, adminStudentName, formatAdminDateTime } from "../../admin/format.js";
+import { adminGrade, adminGradeKey, adminStudentName, formatAdminDateTime } from "../../admin/format.js";
 import { mountProtectedAdminLayout } from "../../admin/guard.js";
 import { loadInto, tableSkeleton } from "../../admin/page-states.js";
 import { ADMIN_ROUTES } from "../../admin/routes.js";
@@ -27,6 +27,8 @@ const state = {
   page: Math.max(1, Number(params.get("page")) || 1),
 };
 const PAGE_SIZE = 10;
+// ใช้แปลงรหัสระดับชั้นเป็นชื่อ (โหลดครั้งเดียว ถ้าโหลดไม่ได้ก็แสดงรหัสแทน)
+const gradeOptions = getFormOptions().catch(() => ({}));
 
 const main = await mountProtectedAdminLayout({
   active: "applications",
@@ -106,14 +108,16 @@ function refresh() {
   syncUrl();
   loadInto(statsSlot, async () => {
     const allForRound = await listAdminApplications({ year: state.year });
-    const grades = [...new Set(allForRound.map(adminGrade).filter((value) => value !== "—"))].sort();
-    gradeSelect.setOptions([{ value: "", label: text.allGrades }, ...grades.map((grade) => ({ value: grade, label: grade }))]);
+    const options = await gradeOptions;
+    const grades = new Map(allForRound.filter(adminGradeKey).map((item) => [adminGradeKey(item), adminGrade(item, options)]));
+    const sorted = [...grades].sort((a, b) => a[0].localeCompare(b[0], "th"));
+    gradeSelect.setOptions([{ value: "", label: text.allGrades }, ...sorted.map(([value, label]) => ({ value, label }))]);
     gradeSelect.setValue(state.grade);
     return statistics(allForRound);
   }, { skeleton: () => h("div", { class: "admin-loading-grid", role: "status" }, Array.from({ length: 6 }, () => skeleton("admin-stat-skeleton")), h("span", { class: "sr-only" }, "กำลังโหลดข้อมูล")) });
   pagerSlot.replaceChildren();
   loadInto(tableSlot, async () => {
-    const filteredRows = await listAdminApplications(state);
+    const [filteredRows, options] = await Promise.all([listAdminApplications(state), gradeOptions]);
     const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
     state.page = Math.min(state.page, totalPages);
     syncUrl();
@@ -125,7 +129,7 @@ function refresh() {
       columns: [
         { key: "no", label: COLUMNS[0], render: (row) => h("a", { href: ADMIN_ROUTES.application(row.id), class: "data-table__primary" }, row.no) },
         { key: "name", label: COLUMNS[1], render: adminStudentName },
-        { key: "grade", label: COLUMNS[2], render: adminGrade },
+        { key: "grade", label: COLUMNS[2], render: (row) => adminGrade(row, options) },
         { key: "createdAt", label: COLUMNS[3], render: (row) => formatAdminDateTime(row.createdAt) },
         { key: "status", label: COLUMNS[4], render: (row) => { const status = adminApplicationStatus(row); return badge({ text: status.label, tone: status.tone, style: status.style, dot: false }); } },
         { key: "actions", label: COLUMNS[5], render: (row) => h("div", { class: "data-table__actions" }, button({ text: text.details, variant: "light", size: "sm", href: ADMIN_ROUTES.application(row.id) })) },
@@ -136,11 +140,11 @@ function refresh() {
 }
 
 async function exportCurrent() {
-  const rows = await listAdminApplications(state);
+  const [rows, options] = await Promise.all([listAdminApplications(state), gradeOptions]);
   downloadUtf8Csv(`applications-${state.year || "all"}.csv`, rows.map((application) => ({
     เลขใบสมัคร: application.no,
     ชื่อนักเรียน: adminStudentName(application),
-    ระดับชั้น: adminGrade(application),
+    ระดับชั้น: adminGrade(application, options),
     วันที่สมัคร: formatAdminDateTime(application.createdAt),
     สถานะ: adminApplicationStatus(application).label,
     ...flattenForCsv(application.form),

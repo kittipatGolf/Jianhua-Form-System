@@ -182,7 +182,7 @@ export async function listAdminApplications(filters = {}) {
   const rows = read(APPLICATIONS_KEY).filter((item) => {
     const student = item.form?.student?.name || {};
     const fullName = `${student.prefix || ""} ${student.firstName || ""} ${student.lastName || ""}`.toLocaleLowerCase("th");
-    const grade = item.form?.general?.grade || "";
+    const grade = item.form?.general?.grade || item.form?.general?.gradeLevel || "";
     const statusKey = item.resubmitted && item.status === "slip-pending" ? "slip-resubmitted" : item.status;
     return (!filters.year || Number(filters.year) === Number(item.roundYear || content.admission.academicYearBE))
       && (!filters.grade || grade === filters.grade)

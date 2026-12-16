@@ -23,7 +23,7 @@ document.title = `${copy.title} · ${adminContent.brand}`;
 const main = await mountProtectedAdminLayout({
   active: "users",
   title: copy.title,
-  breadcrumb: [{ label: "หน้าแรก", href: ADMIN_ROUTES.dashboard }, { label: adminContent.menu.adminHeader }, { label: copy.title }],
+  breadcrumb: [{ label: "หน้าแรก", href: ADMIN_ROUTES.dashboard }, { label: copy.title }],
   actions: button({ text: copy.add, iconLeft: "plus", onClick: () => openDialog() }),
 });
 const session = await getAdminSession();

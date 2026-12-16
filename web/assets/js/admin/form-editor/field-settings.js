@@ -56,10 +56,10 @@ export function typeSettings(item, ctx) {
   const s = (item.settings ||= {});
   const disabled = ctx.locked;
   const set = (key, value) => { s[key] = value; ctx.markDirty(); };
-  const num = (label, key, { min = 0, help } = {}) => field({
+  const num = (label, key, { min = 0, help, locked = false } = {}) => field({
     label,
     helper: help,
-    control: (a) => createInput({ ...a, type: "number", value: s[key] ?? "", disabled, onInput: (value) => set(key, value === "" ? null : Math.max(min, Number(value))) }),
+    control: (a) => createInput({ ...a, type: "number", value: locked ? 1 : s[key] ?? "", disabled: disabled || locked, onInput: (value) => set(key, value === "" ? null : Math.max(min, Number(value))) }),
   }).el;
   const text = (label, key, { help, placeholder } = {}) => field({ label, helper: help, control: (a) => createInput({ ...a, value: s[key] ?? "", placeholder, disabled, onInput: (value) => set(key, value) }) }).el;
   const area = (label, key, help) => field({ label, helper: help, control: (a) => createTextarea({ ...a, value: s[key] ?? "", disabled, onInput: (value) => set(key, value) }) }).el;
@@ -100,9 +100,9 @@ export function typeSettings(item, ctx) {
     case "email":
       return [note(copy.emailNote)];
     case "file":
-      return [acceptEditor(item, ctx), row(num(copy.maxMb, "maxMb", { min: 1 }), num(copy.maxFiles, "maxFiles", { min: 1 }))];
+      return [acceptEditor(item, ctx), row(num(copy.maxMb, "maxMb", { min: 1 }), num(copy.maxFiles, "maxFiles", { min: 1, locked: item.core, help: item.core ? copy.coreSingleFile : undefined }))];
     case "image":
-      return [row(num(copy.maxMb, "maxMb", { min: 1 }), num(copy.maxImages, "maxFiles", { min: 1 })), note(copy.imageNote)];
+      return [row(num(copy.maxMb, "maxMb", { min: 1 }), num(copy.maxImages, "maxFiles", { min: 1, locked: item.core, help: item.core ? copy.coreSingleFile : undefined })), note(copy.imageNote)];
     case "signature":
       return [note(copy.signatureNote)];
     case "acceptance":

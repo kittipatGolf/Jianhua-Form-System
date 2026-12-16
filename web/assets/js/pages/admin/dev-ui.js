@@ -23,6 +23,9 @@ import { table } from "../../../components/ui/table/table.js";
 import { tabs } from "../../../components/ui/tabs/tabs.js";
 import { toast } from "../../../components/ui/toast/toast.js";
 import { field } from "../../../components/form/field/field.js";
+import { createFileUpload } from "../../../components/form/file-upload/file-upload.js";
+import { createMultiFileUpload } from "../../../components/form/multi-file-upload/multi-file-upload.js";
+import { createPhotoUpload } from "../../../components/form/photo-upload/photo-upload.js";
 import { mountAdminLayout } from "../../../components/layouts/admin-layout/admin-layout.js";
 import { pageHeader } from "../../../components/layouts/page-header/page-header.js";
 import { adminContent } from "../../admin/content.js";
@@ -256,6 +259,13 @@ const tableCard = card({ className: "admin-dev-table-card", children: [filterBar
 const emptyTable = table({ columns: [{ key: "value", label: content.labels.defaultState }], rows: [], emptyText: content.labels.empty });
 const loadingExamples = h("div", { class: "admin-dev-grid" }, panel(content.feedback.alertText), h("div", { class: "admin-dev-skeleton-lines" }, skeleton(), skeleton(), skeleton()), emptyTable.el);
 
+// ตัวอย่างช่องแนบไฟล์ (ใช้ในฟอร์มฝั่งผู้ปกครอง) · เลือกไฟล์แล้วแสดงสถานะแนบแล้วทันที ไม่อัปโหลดจริง
+const demoFile = createFileUpload({ variant: "drop", accept: ".pdf,.jpg,.png", maxSizeMB: 5, hint: "รองรับ PDF, JPG, PNG ขนาดไม่เกิน 5 MB", onChange: (file) => demoFile.setValue(file) });
+const demoPhoto = createPhotoUpload({ caption: "ยังไม่มีรูป", onChange: (file) => demoPhoto.setValue(file) });
+let demoFiles = [];
+const demoMulti = createMultiFileUpload({ accept: ".pdf,.jpg,.png", maxFiles: 3, onAdd: (files) => { demoFiles = [...demoFiles, ...files]; demoMulti.setItems(demoFiles.map((file) => ({ name: file.name, size: file.size }))); }, onRemove: (index) => { demoFiles = demoFiles.filter((_, i) => i !== index); demoMulti.setItems(demoFiles.map((file) => ({ name: file.name, size: file.size }))); } });
+const uploadExamples = h("div", { class: "admin-dev-stack admin-dev-stack--column" }, demoFile.el, demoPhoto.el, demoMulti.el);
+
 main.append(
   section(content.sections.buttons, buttonExamples),
   section(content.sections.forms, h("div", { class: "admin-dev-stack admin-dev-stack--column" }, h("div", { class: "admin-dev-form-grid" }, defaultField.el, errorField.el, h("div", { class: "admin-dev-control-state" }, h("span", { class: "admin-dev-state-label" }, content.labels.disabled), disabledInput.el), h("div", { class: "admin-dev-control-state" }, h("span", { class: "admin-dev-state-label" }, content.form.select), selectControl.el), h("div", { class: "admin-dev-control-state" }, h("span", { class: "admin-dev-state-label" }, content.labels.errorState), invalidSelect.el), dateField.el, textarea, textareaError), h("div", { class: "admin-dev-grid" }, h("div", { class: "admin-dev-stack admin-dev-stack--column" }, checkboxDefault.el, checkboxChecked.el, checkboxIndeterminate.el, checkboxDisabled.el), radio.el, h("div", { class: "admin-dev-stack admin-dev-stack--column" }, switchOn.el, switchOff.el, switchDisabled.el), radioCards.el))),
@@ -264,4 +274,5 @@ main.append(
   section(content.sections.header, h("div", { class: "admin-dev-demo-frame" }, n01Header, h("div", { class: "admin-dev-demo-tabs" }, n01Tabs.el))),
   section(content.sections.table, tableCard),
   section(content.sections.loading, loadingExamples),
+  section(content.sections.uploads, uploadExamples),
 );

@@ -10,6 +10,7 @@ import { table } from "../../../components/ui/table/table.js";
 import { field } from "../../../components/form/field/field.js";
 import { adminContent } from "../../admin/content.js";
 import { mountProtectedAdminLayout } from "../../admin/guard.js";
+import { formatAdminDate } from "../../admin/format.js";
 import { ADMIN_ROUTES } from "../../admin/routes.js";
 import { loadInto, tableSkeleton } from "../../admin/page-states.js";
 
@@ -37,7 +38,7 @@ function render() {
     : round.state === "draft" ? { label: "ฉบับร่าง", tone: "secondary" } : { label: "ปิดรับแล้ว", tone: "secondary" };
   const listing = table({ caption: text.title, emptyText: text.empty, rows: rounds, columns: [
     { key: "year", label: text.columns[0], render: (round) => String(round.year) },
-    { key: "period", label: text.columns[1], render: (round) => `${round.openDate || "—"} – ${round.closeDate || "—"}` },
+    { key: "period", label: text.columns[1], render: (round) => `${formatAdminDate(round.openDate)} – ${formatAdminDate(round.closeDate)}` },
     { key: "count", label: text.columns[2], render: (round) => String(counts[round.year] || 0) },
     { key: "form", label: text.columns[3], render: (round) => formNames[round.formId] || "—" },
     { key: "state", label: text.columns[4], render: (round) => { const item = state(round); return badge({ text: item.label, tone: item.tone, dot: false }); } },

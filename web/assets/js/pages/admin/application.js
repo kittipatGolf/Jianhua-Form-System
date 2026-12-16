@@ -73,7 +73,7 @@ function renderApplication() {
 
   setAdminHeader(main, {
     title: studentName,
-    description: `${application.no} · ${adminGrade(application)} · สมัครเมื่อ ${formatAdminDateTime(application.createdAt)}`,
+    description: `${application.no} · ${adminGrade(application, options)} · สมัครเมื่อ ${formatAdminDateTime(application.createdAt)}`,
     actions,
     breadcrumb: crumbs(studentName),
   });

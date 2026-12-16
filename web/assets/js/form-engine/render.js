@@ -11,15 +11,15 @@ import { getPath } from "../lib/object.js";
 import { h } from "../lib/dom.js";
 import { messages } from "../messages.js";
 import { formRow } from "../../components/form/field/field.js";
-import { sectionCard } from "../../components/form/section-card/section-card.js";
+import { sectionCard, setSectionCardNo } from "../../components/form/section-card/section-card.js";
 import { createCheckbox } from "../../components/ui/checkbox/checkbox.js";
 import { createInput } from "../../components/ui/input/input.js";
 import { createSelect } from "../../components/ui/select/select.js";
 import { createTextarea } from "../../components/ui/textarea/textarea.js";
-import { checkboxField, dateField, radioField, selectField, signatureField, textField, uploadField, withOtherField } from "./bind.js";
+import { checkboxField, dateField, multiUploadField, radioField, selectField, signatureField, textField, uploadField, withOtherField } from "./bind.js";
 import { evaluateConditions } from "./conditions.js";
 import { addressGroup, nameGroup, originRow } from "./groups.js";
-import { schemaFields } from "./schema.js";
+import { isGroup, schemaFields, sectionFields, sectionItems } from "./schema.js";
 import { when } from "./store.js";
 
 const prefixSetFor = (path) => (path.startsWith("student") ? "student" : path.includes("father") ? "father" : path.includes("mother") ? "mother" : "guardian");
@@ -57,7 +57,7 @@ export function schemaValidator(schema, stepIds) {
     steps.forEach((step) => (step.sections || []).forEach((section) => {
       if (hidden.has(section.id)) return;
       const sectionOptional = optional.has(section.id);
-      [...(section.fields || []), ...(section.groups || []).flatMap((group) => group.fields || [])].forEach((item) => {
+      sectionFields(section).forEach((item) => {
         if (hidden.has(item.id) || item.type === "heading") return;
         const path = answerPath(item);
         const value = getPath(values, path);
@@ -189,10 +189,19 @@ function fieldElement(item, store, ctx) {
       } });
       return row.el;
     }
-    case "file":
-      return uploadField(store, path, { ...common, accept: (s.accept || []).map((kind) => ACCEPT_MIME[kind] || `.${kind}`).join(","), maxSizeMB: s.maxMb || undefined, hint: `${(s.accept || []).map((kind) => kind.toUpperCase()).join(", ")} · ไม่เกิน ${s.maxMb} MB` }).el;
-    case "image":
-      return uploadField(store, path, { ...common, accept: ".jpg,.jpeg,.png", maxSizeMB: s.maxMb || undefined, hint: `JPG, PNG · ไม่เกิน ${s.maxMb} MB` }).el;
+    // อัปโหลดไฟล์ = กล่องลากไฟล์ + รายชื่อไฟล์ · อัปโหลดรูป = กรอบรูปพร้อมรูปตัวอย่าง (แบบรูปชุดนักเรียน 1 นิ้ว)
+    // จำนวนสูงสุด (maxFiles) มากกว่า 1 = แนบได้หลายไฟล์ เก็บเป็น array · ช่องหลักของระบบแนบได้ 1 ไฟล์เสมอ (ค่าเป็น FileRef เดียว)
+    case "file": {
+      const accept = (s.accept || []).map((kind) => ACCEPT_MIME[kind] || `.${kind}`).join(",");
+      const hint = `รองรับ ${(s.accept || []).map((kind) => kind.toUpperCase()).join(", ")} ขนาดไม่เกิน ${s.maxMb} MB`;
+      if (!item.core && (s.maxFiles || 1) > 1) return multiUploadField(store, path, { ...common, accept, maxSizeMB: s.maxMb || undefined, maxFiles: s.maxFiles, hint }).el;
+      return uploadField(store, path, { ...common, accept, maxSizeMB: s.maxMb || undefined, variant: "drop", hint }).el;
+    }
+    case "image": {
+      const hint = `รองรับ JPG, PNG ขนาดไม่เกิน ${s.maxMb} MB`;
+      if (!item.core && (s.maxFiles || 1) > 1) return multiUploadField(store, path, { ...common, accept: ".jpg,.jpeg,.png", maxSizeMB: s.maxMb || undefined, maxFiles: s.maxFiles, hint }).el;
+      return uploadField(store, path, { ...common, kind: "photo", caption: "ยังไม่มีรูป", maxSizeMB: s.maxMb || undefined, hint }).el;
+    }
     case "signature":
       return signatureField(store, path, common).el;
     case "acceptance":
@@ -274,7 +283,7 @@ export function renderSchemaStep(schema, step, store, { formOptions = {} } = {})
     isRequired: (item) => {
       if (!item.required || item.type === "heading") return false;
       const { optional } = state();
-      const section = (step.sections || []).find((entry) => entry.fields?.includes(item) || entry.groups?.some((group) => group.fields?.includes(item)));
+      const section = (step.sections || []).find((entry) => sectionFields(entry).includes(item));
       return optional.has(item.id) || optional.has(section?.id) ? "optional" : true;
     },
   };
@@ -285,9 +294,16 @@ export function renderSchemaStep(schema, step, store, { formOptions = {} } = {})
     title: section.title,
     children: [
       section.description && h("p", { class: "t-secondary c-muted schema-section__description" }, section.description),
-      ...(section.fields || []).map(show),
-      ...(section.groups || []).map((group) => h("div", { class: "schema-group" }, h("h3", { class: "t-body-medium c-text schema-group__title" }, group.title), (group.fields || []).map(show))),
+      // ช่องและ Group เรียงตาม items (ลำดับเดียวกับในหลังบ้าน)
+      ...sectionItems(section).map((entry) => (isGroup(entry)
+        ? h("div", { class: "schema-group" }, h("h3", { class: "t-body-medium c-text schema-group__title" }, entry.title), (entry.fields || []).map(show))
+        : show(entry))),
     ],
   })));
-  return h("div", { class: "schema-step" }, sections);
+  const root = h("div", { class: "schema-step" }, sections);
+  // เลข Section นับเฉพาะที่แสดงอยู่ (Section ที่ถูกซ่อนด้วยเงื่อนไขไม่กินเลข) · watch นี้ลงทะเบียนหลัง when() ของ Section จึงทำงานหลัง DOM เปลี่ยนแล้ว
+  store.watch(() => {
+    [...root.children].filter((child) => child.matches("section")).forEach((section, index) => setSectionCardNo(section, index + 1));
+  });
+  return root;
 }

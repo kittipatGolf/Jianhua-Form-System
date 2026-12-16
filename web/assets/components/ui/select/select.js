@@ -158,8 +158,33 @@ export function createSelect({
     root.insertBefore(panel, trigger.nextSibling);
     renderTrigger();
     renderList();
+    placePanel();
     if (search) search.focus();
     document.addEventListener("pointerdown", onOutside);
+  }
+
+  /**
+   * เปิดรายการลงล่างตามปกติ · ถ้าที่ด้านล่างไม่พอและด้านบนมีมากกว่า ให้เปิดขึ้นบน
+   * แล้วจำกัดความสูงของรายการให้พอดีที่ว่าง (เลื่อนในรายการได้) · ที่ว่างนับจากจอ หรือขอบป๊อปอัปถ้าอยู่ใน <dialog>
+   */
+  function placePanel() {
+    if (!panel || !list) return;
+    const gap = 8;
+    const box = trigger.getBoundingClientRect();
+    const clip = root.closest("dialog")?.getBoundingClientRect();
+    const top = Math.max(0, clip?.top ?? 0);
+    const bottom = Math.min(window.innerHeight, clip?.bottom ?? window.innerHeight);
+    const below = bottom - box.bottom - gap;
+    const above = box.top - top - gap;
+    const extra = panel.offsetHeight - list.offsetHeight; // ช่องค้นหา + ขอบ
+    const wanted = list.scrollHeight + extra;
+    const up = wanted > below && above > below;
+    panel.classList.toggle("select__panel--up", up);
+    // เพดานปกติมาจาก CSS (18rem) · ตั้งค่าเองเฉพาะเมื่อที่ว่างน้อยกว่านั้น · เหลือที่น้อยมากก็ยังให้เห็นอย่างน้อย ~2 ตัวเลือก
+    list.style.maxHeight = "";
+    const cssMax = parseFloat(getComputedStyle(list).maxHeight) || Infinity;
+    const room = Math.max((up ? above : below) - extra, 96);
+    if (room < cssMax) list.style.maxHeight = `${room}px`;
   }
 
   function closeList(focusTrigger = true) {

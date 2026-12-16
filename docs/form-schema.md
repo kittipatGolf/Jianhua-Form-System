@@ -7,8 +7,9 @@
 ```text
 form { id, name, status, version, updatedAt, steps[], conditions[] }
 step { id, title, fixed?, sections[] }
-section { id, title, description, fields[], groups[]? }
-group { id, title, fields[] }
+section { id, title, description, items[] }
+item = field | group            (เรียงตามที่ผู้ปกครองเห็น ช่องกับ Group ปนกันได้)
+group { kind: "group", id, title, fields[] }
 field { id, type, label, help, required, core?, settings{} }
 condition { id, sourceFieldId, value, action, targets[] }
 ```
@@ -18,6 +19,9 @@ condition { id, sourceFieldId, value, action, targets[] }
 - id ทุกระดับต้องไม่ซ้ำในฟอร์ม และ `field.id` ต้องคงเดิมตลอดอายุฟอร์มเพื่อให้ข้อมูลใบสมัคร/ร่างเก่าเปิดต่อได้
 - `core: true` หมายถึงช่องหลักของระบบ ลบไม่ได้และแก้ชนิดไม่ได้
 - `fixed: true` ใช้กับขั้นชำระเงินและมอบตัว ซึ่งย้ายหรือลบไม่ได้
+- `section.items` เป็นรายการเดียว หลังบ้านและฝั่งผู้ปกครองวาดตามลำดับนี้เหมือนกัน · Group แยกจากช่องด้วย `kind: "group"` · Group ซ้อน Group ไม่ได้
+- ข้อมูลรุ่นเก่าที่เก็บ `fields[]` กับ `groups[]` แยกกัน ถูกแปลงเป็น `items` ตอนอ่าน (`normalizeFormSchema()` เรียกใน `api/index.js`: ช่องก่อน แล้วตามด้วย Group ตามที่ผู้ปกครองเคยเห็น) · backend จะได้รูปแบบ `items` เมื่อบันทึกครั้งถัดไป
+- ช่องอัปโหลดไฟล์/รูปที่แอดมินเพิ่มเองและ `settings.maxFiles > 1` เก็บค่าเป็น array ของ FileRef · ช่องหลัก (`core`) เก็บ FileRef เดียวเสมอ
 - ช่องใน `targets` ต้องอยู่หลัง `sourceFieldId` ตามลำดับการแสดงผล
 
 ## ชนิดช่อง
