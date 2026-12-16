@@ -69,7 +69,7 @@ web/
    │  │              switch radio-card card dropdown-menu tabs table pagination
    │  ├─ form/       ชิ้นของฟอร์ม
    │  │              field field-groups form-sheet section-card footer-action-bar doc-checklist-item
-   │  │              file-upload photo-upload signature-field bank-account-card review-section
+   │  │              file-upload multi-file-upload photo-upload signature-field bank-account-card review-section
    │  │              step-head qr-payment-card
    │  └─ layouts/    public-layout · page-header และ admin-layout ของ CMS
    └─ js/

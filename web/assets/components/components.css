@@ -28,6 +28,7 @@
 @import "./form/footer-action-bar/footer-action-bar.css";
 @import "./form/doc-checklist-item/doc-checklist-item.css";
 @import "./form/file-upload/file-upload.css";
+@import "./form/multi-file-upload/multi-file-upload.css";
 @import "./form/photo-upload/photo-upload.css";
 @import "./form/signature-field/signature-field.css";
 @import "./form/bank-account-card/bank-account-card.css";

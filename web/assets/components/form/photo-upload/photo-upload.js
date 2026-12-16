@@ -7,8 +7,11 @@ import { errorText, helperText } from "../field/field.js";
 const PHOTO_ACCEPT = ".jpg,.jpeg,.png";
 const PHOTO_MAX_MB = 5;
 
-/** รูปถ่ายขนาด 1 นิ้ว: กรอบ 1:1.25 พร้อม preview · รับเฉพาะ JPG/PNG ไม่เกิน 5 MB */
-export function createPhotoUpload({ id = uid("photo"), ariaLabelledby, ariaRequired, describedBy, onChange = () => {}, onBlur = () => {} } = {}) {
+/**
+ * ช่องรูปพร้อมรูปตัวอย่าง: กรอบ 1:1.25 · รับเฉพาะ JPG/PNG
+ * ค่าตั้งต้น = รูปถ่าย 1 นิ้วของฟอร์มสมัคร · ช่อง "อัปโหลดรูป" ที่แอดมินเพิ่มเองส่ง caption / maxSizeMB / hint ของช่องนั้น
+ */
+export function createPhotoUpload({ id = uid("photo"), ariaLabelledby, ariaRequired, describedBy, caption = "รูปถ่าย 1 นิ้ว", maxSizeMB = PHOTO_MAX_MB, hint = messages.photo1in, onChange = () => {}, onBlur = () => {} } = {}) {
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const state = { value: null, disabled: false, localError: null, error: null, invalid: false, describedBy };
@@ -25,8 +28,8 @@ export function createPhotoUpload({ id = uid("photo"), ariaLabelledby, ariaRequi
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
-    if (checkFile(file, PHOTO_ACCEPT, PHOTO_MAX_MB)) {
-      state.localError = messages.photo1in;
+    if (checkFile(file, PHOTO_ACCEPT, maxSizeMB)) {
+      state.localError = hint;
       render();
       return;
     }
@@ -54,7 +57,7 @@ export function createPhotoUpload({ id = uid("photo"), ariaLabelledby, ariaRequi
       if (v instanceof File) src = objectUrl = URL.createObjectURL(v);
       replace(frame, h("img", { src, alt: "ตัวอย่างรูปถ่าย" }));
     } else {
-      replace(frame, h("span", { class: "photo__empty" }, icon("user", { size: "lg" }), h("span", { class: "t-caption" }, "รูปถ่าย 1 นิ้ว")));
+      replace(frame, h("span", { class: "photo__empty" }, icon("user", { size: "lg" }), h("span", { class: "t-caption" }, caption)));
     }
 
     mainButton = button({
@@ -87,7 +90,7 @@ export function createPhotoUpload({ id = uid("photo"), ariaLabelledby, ariaRequi
         }),
     );
     // ข้อความแนะนำกับ error ใช้ถ้อยคำเดียวกัน จึงแสดงอย่างใดอย่างหนึ่ง
-    const next = errorMessage ? errorText(errorId, errorMessage) : helperText(hintId, messages.photo1in);
+    const next = errorMessage ? errorText(errorId, errorMessage) : helperText(hintId, hint);
     messageEl.replaceWith(next);
     messageEl = next;
   }
