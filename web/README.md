@@ -112,6 +112,32 @@ web/
 - ต่อ backend จริง: ตั้ง `USE_MOCK = false` ใน `assets/js/config.js` (เรียก `/api/*` ที่โดเมนเดียวกัน)
 - โหมด mock อ่าน/เขียน localStorage ตรง ๆ ไม่มีการหน่วงเวลา · หน้า CMS วาดโครงหน้า (เมนู หัวหน้า ตัวกรอง หัวตาราง) ทันที แล้วแสดง skeleton เฉพาะส่วนข้อมูลด้วย `loadInto()` ใน `assets/js/admin/page-states.js`
 
+## สำหรับทีม backend (ไฟล์ไหนคืออะไร)
+
+หน้าเว็บทุกหน้าเรียกข้อมูลผ่าน `assets/js/api/index.js` ที่เดียว ทีม backend ไม่ต้องแตะไฟล์อื่นในฝั่งหน้าเว็บ ดูแค่ไฟล์ในตารางนี้
+
+| ไฟล์ | คืออะไร |
+| --- | --- |
+| `assets/js/config.js` | สวิตช์ `USE_MOCK` (true = ข้อมูลจำลองในเบราว์เซอร์ · false = เรียก PHP) และ `API_BASE` ที่อยู่ของ API |
+| `assets/js/api/index.js` | รายชื่อฟังก์ชันทั้งหมดที่หน้าเว็บใช้ และตัวสลับ mock ↔ http |
+| `assets/js/api/http.js` | endpoint ที่ฝั่งผู้ปกครองเรียก (path, method, body ที่ส่ง) และรูปแบบตอบกลับ `{ success, data, message }` |
+| `assets/js/api/admin-http.js` | endpoint ที่หลังบ้าน `/admin/*` เรียก |
+| `assets/js/api/mock.js` | ตัวจำลอง backend ฝั่งผู้ปกครอง: ดูได้ว่าแต่ละ endpoint ต้องทำอะไรและตอบข้อมูลหน้าตาแบบไหน |
+| `assets/js/api/admin-mock.js` | ตัวจำลอง backend ฝั่งหลังบ้าน (ตัวกรองใบสมัคร ตรวจผล เผยแพร่/คัดลอก/ลบฟอร์ม ฯลฯ) |
+| `assets/js/api/mock-data.js` | ข้อมูลตั้งต้น: ตัวเลือกของฟอร์ม รอบรับสมัคร เนื้อหาหน้าแรก บัญชีทดสอบ |
+| `assets/js/api/mock-files.js` | ที่เก็บไฟล์แนบของ mock (IndexedDB) · backend จริงใช้ `POST /files` แทน |
+| `assets/js/api/errors.js` | รหัส error ที่หน้าเว็บแยกได้ (HTTP 401 / 404 / 400–422 / อื่น ๆ แปลงเป็น code ใน `http.js`) |
+| `assets/js/lib/file.js` | รูปแบบไฟล์แนบ `FileRef` (`name`, `size`, `url`) |
+| `../docs/form-schema.md` | โครงฟอร์มที่หลังบ้านสร้าง และสิ่งที่ server ต้องตรวจซ้ำ |
+
+ข้อมูลตัวอย่างดูได้จริงโดยเปิดเว็บโหมด mock แล้ว seed (หัวข้อ Seed ด้านล่าง) จากนั้นดูใน DevTools → Application → Local Storage
+
+เปลี่ยนในรอบล่าสุด (backend ต้องรองรับ):
+
+- ฟอร์ม: แต่ละ Section เก็บช่องกับ Group ปนกันใน `items` รายการเดียว ตามลำดับที่ผู้ปกครองเห็น (ไม่ใช่ `fields` + `groups` แยกกัน) · ข้อมูลรุ่นเก่าหน้าเว็บแปลงให้เอง
+- ช่องแนบไฟล์ / รูปที่แอดมินเพิ่มเอง ถ้าตั้งจำนวนไฟล์มากกว่า 1 คำตอบเป็น array ของ `FileRef` · ช่องหลักของระบบเป็น `FileRef` เดียวเสมอ
+- ระดับชั้นของใบสมัครอาจมาเป็น `grade` หรือ `gradeLevel` ตัวกรองหลังบ้านต้องอ่านได้ทั้งสองแบบ
+
 ## API หน้าตรวจสอบสถานะ
 
 - หน้าเว็บเรียก `findApplications({ firstName, lastName })` ผ่าน `assets/js/api/index.js`
@@ -131,8 +157,8 @@ web/
 | `/admin/form-edit.html?id=` (`&tab=conditions`) | `form-edit.js` + `admin/form-editor/` | ตัวแก้ฟอร์ม: ขั้น Section Group ช่อง 22 ชนิด และเงื่อนไข |
 | `/admin/form-preview.html?id=&step=` | `form-preview.js` | ดูตัวอย่างฟอร์ม (iframe ของ `/apply/form.html?preview=`) สลับคอม/มือถือ |
 | `/admin/content.html` | `content.js` | เนื้อหาหน้าแรก |
-| `/admin/users.html` | `users.js` | ผู้ใช้หลังบ้าน |
-| `/admin/coming-soon.html?menu=` · `404.html` | `coming-soon.js` · `not-found.js` | เมนูที่ยังไม่มีแบบ · ไม่พบหน้า |
+| `/admin/users.html` | `users.js` | ผู้ใช้หลังบ้าน (ไม่มีเมนูลิงก์ไปแล้ว เข้าได้ทาง URL เท่านั้น) |
+| `/admin/coming-soon.html?menu=` · `404.html` | `coming-soon.js` · `not-found.js` | เมนูที่ยังไม่มีแบบ (ตอนนี้ไม่มีเมนูไหนลิงก์ไป) · ไม่พบหน้า |
 
 โปรไฟล์และเปลี่ยนรหัสผ่านเป็น popup จากเมนูผู้ใช้มุมขวาบนทุกหน้า (`admin/account.js`)
 
