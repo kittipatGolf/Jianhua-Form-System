@@ -1,6 +1,6 @@
 import { errorMessage, getAdminForm, getFormOptions, publishAdminForm, updateAdminForm } from "../../api/index.js";
 import { brokenConditions } from "../../form-engine/conditions.js";
-import { FIELD_TYPE_ICONS, canBeConditionSource, conditionValues, createSchemaField, fieldType, schemaFields, validateFormSchema } from "../../form-engine/schema.js";
+import { FIELD_TYPE_ICONS, canBeConditionSource, conditionValues, createSchemaField, fieldType, isGroup, schemaFields, sectionFields, sectionItems, validateFormSchema } from "../../form-engine/schema.js";
 import { h, icon, replace } from "../../lib/dom.js";
 import { alert } from "../../../components/ui/alert/alert.js";
 import { badge } from "../../../components/ui/badge/badge.js";
@@ -19,13 +19,15 @@ import { adminContent } from "../../admin/content.js";
 import { mountProtectedAdminLayout, setAdminHeader } from "../../admin/guard.js";
 import { loadingState } from "../../admin/page-states.js";
 import { ADMIN_ROUTES } from "../../admin/routes.js";
-import { conditionsTab, fieldConditionsBlock, openConditionDialog } from "../../admin/form-editor/conditions-ui.js";
+import { conditionsTab, fieldConditionsBlock } from "../../admin/form-editor/conditions-ui.js";
+import { dragHandle, draggable, dropTarget } from "../../admin/form-editor/sortable.js";
 import { customFieldNotice, typePicker, typeSelectOptions, typeSettings } from "../../admin/form-editor/field-settings.js";
 import { confirmAction } from "../../../components/ui/confirm-modal/confirm-modal.js";
 
 const id = new URLSearchParams(location.search).get("id");
 const params = new URLSearchParams(location.search);
-const tab = params.get("tab") === "conditions" ? "conditions" : "structure";
+// แท็บ "ขั้นตอนและช่อง" / "เงื่อนไข" สลับในหน้าเดียว (งานที่ยังไม่บันทึกไม่หาย) · URL เปลี่ยนตามด้วย replaceState
+let tab = params.get("tab") === "conditions" ? "conditions" : "structure";
 const editorCopy = adminContent.formEditor;
 const crumbs = (label) => [{ label: "หน้าแรก", href: ADMIN_ROUTES.dashboard }, { label: "ระบบรับสมัคร" }, { label: "ฟอร์มสมัคร", href: ADMIN_ROUTES.forms }, { label }];
 
@@ -33,12 +35,12 @@ document.title = `${editorCopy.loadingTitle} · ${adminContent.brand}`;
 // โครงหน้าและปุ่มวาดทันที (ปุ่มปิดไว้จนโหลดฟอร์มเสร็จ) · พื้นที่ตัวแก้เป็น skeleton ระหว่างโหลด
 const saveButton = button({ text: "บันทึก", variant: "success", disabled: true, onClick: save });
 const publishButton = button({ text: "เผยแพร่ฟอร์ม", iconLeft: "send", disabled: true, onClick: confirmPublish });
-const addConditionButton = button({ text: adminContent.conditions.add, iconLeft: "plus", disabled: true, onClick: () => openConditionDialog(ctx) });
+// หัวหน้ามีปุ่มชุดเดียวกันทุกแท็บ · ปุ่ม "เพิ่มเงื่อนไข" อยู่ในเนื้อหาแท็บเงื่อนไข
 const main = await mountProtectedAdminLayout({
   active: "forms",
   title: editorCopy.loadingTitle,
   breadcrumb: crumbs(editorCopy.loadingTitle),
-  actions: [button({ text: "ดูตัวอย่างฟอร์ม", variant: "light", iconLeft: "eye", href: ADMIN_ROUTES.formPreview(id) }), saveButton, tab === "conditions" ? addConditionButton : publishButton],
+  actions: [button({ text: "ดูตัวอย่างฟอร์ม", variant: "light", iconLeft: "eye", href: ADMIN_ROUTES.formPreview(id) }), saveButton, publishButton],
 });
 if (!main) await new Promise(() => {});
 main.replaceChildren(h("div", { class: "admin-editor-loading" }, loadingState(2), h("div", { class: "admin-editor-loading__columns" }, loadingState(8), loadingState(6))));
@@ -56,6 +58,8 @@ let selected = null;
 let renamingStepId = null;
 let dirty = false;
 let search = "";
+// Section / Group ที่พับไว้ (เฉพาะหน้านี้ ไม่บันทึกลงฟอร์ม)
+const collapsed = new Set();
 const ctx = {
   get form() { return form; },
   locked,
@@ -65,20 +69,45 @@ const ctx = {
   notify: (message, type = "success") => toast.show({ type, message }),
   goTo: (targetId) => goTo(targetId),
 };
-[saveButton, publishButton, addConditionButton].forEach((item) => { item.disabled = locked; });
+[saveButton, publishButton].forEach((item) => { item.disabled = locked; });
 document.title = `${form.name} · ${adminContent.brand}`;
-setAdminHeader(main, {
-  title: form.name,
-  description: `${form.status === "draft" ? "ฉบับร่าง" : form.status === "published" ? "เผยแพร่แล้ว" : "ล็อกแล้ว"}${form.year ? ` · ใช้ในรอบปีการศึกษา ${form.year}` : ""}${tab === "conditions" ? ` · ${adminContent.conditions.metaCount(form.conditions?.length || 0)}` : ""} · บันทึกล่าสุด ${new Date(form.updatedAt).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}`,
-  breadcrumb: crumbs(form.name),
-});
+let headerText = "";
+updateHeader();
 main.replaceChildren();
 
-const unsaved = h("span", { class: "admin-dev-unsaved", hidden: true }, "มีการแก้ไขที่ยังไม่บันทึก");
+/** คำอธิบายใต้ชื่อฟอร์ม · คำนวณใหม่ทุกครั้งที่วาด (จำนวนเงื่อนไข เวลาบันทึก แท็บ) วาดหัวใหม่เฉพาะเมื่อข้อความเปลี่ยน */
+function updateHeader() {
+  const status = form.status === "draft" ? "ฉบับร่าง" : form.status === "published" ? "เผยแพร่แล้ว" : "ล็อกแล้ว";
+  const parts = [
+    status,
+    form.year && `ใช้ในรอบปีการศึกษา ${form.year}`,
+    tab === "conditions" && adminContent.conditions.metaCount(form.conditions?.length || 0),
+    `บันทึกล่าสุด ${new Date(form.updatedAt).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}`,
+  ];
+  const text = parts.filter(Boolean).join(" · ");
+  // "มีการแก้ไขที่ยังไม่บันทึก" ต่อท้ายบรรทัดสถานะใต้ชื่อฟอร์ม (สีส้ม)
+  const key = `${text}|${dirty}`;
+  if (key === headerText) return;
+  headerText = key;
+  const description = [text, dirty && " · ", dirty && h("span", { class: "admin-dev-unsaved" }, adminContent.formEditor.unsaved)];
+  setAdminHeader(main, { title: form.name, description, breadcrumb: crumbs(form.name) });
+}
+
+function switchTab(next) {
+  if (next === tab) return;
+  tab = next;
+  const url = new URL(location.href);
+  if (tab === "conditions") url.searchParams.set("tab", "conditions");
+  else url.searchParams.delete("tab");
+  url.searchParams.delete("focus");
+  history.replaceState(null, "", url);
+  render();
+}
+
 const editor = h("div", { class: "admin-form-editor" });
 if (main) {
   if (locked) main.append(alert({ type: "primary", title: "ฟอร์มนี้ถูกล็อก", text: "ฟอร์มมีผู้สมัครแล้ว จึงเปิดดูได้อย่างเดียว หากต้องการแก้ให้คัดลอกเป็นฟอร์มใหม่" }));
-  main.append(h("div", { class: "admin-editor-status" }, unsaved), editor);
+  main.append(editor);
   if (params.get("focus") && tab === "structure") goTo(params.get("focus"));
   else render();
 }
@@ -86,7 +115,7 @@ if (main) {
 function markDirty() {
   if (locked) return;
   dirty = true;
-  unsaved.hidden = false;
+  updateHeader();
   document.title = `• ${form.name} · ${adminContent.brand}`;
 }
 
@@ -94,11 +123,12 @@ function currentStep() { return form.steps.find((step) => step.id === activeStep
 function uniqueId(prefix) { return `${prefix}-${crypto.randomUUID?.() ?? Date.now()}`; }
 
 function render() {
+  updateHeader();
   const tabBar = tabs({
-    label: "ส่วนของตัวแก้ฟอร์ม", active: tab,
+    label: "ส่วนของตัวแก้ฟอร์ม", active: tab, onChange: switchTab,
     items: [
-      { value: "structure", label: "ขั้นตอนและช่อง", href: ADMIN_ROUTES.formEdit(form.id) },
-      { value: "conditions", label: "เงื่อนไข", href: `${ADMIN_ROUTES.formEdit(form.id)}&tab=conditions` },
+      { value: "structure", label: "ขั้นตอนและช่อง" },
+      { value: "conditions", label: "เงื่อนไข" },
     ],
   });
   replace(editor, tabBar.el, tab === "conditions" ? conditionsTab(ctx) : h("div", { class: "admin-editor-workspace" }, stepStrip(), h("p", { class: "admin-editor-hint" }, "ลากแท็บเพื่อสลับลำดับ · กดปุ่มจุดสามจุดบนแท็บเพื่อเปลี่ยนชื่อ ย้าย หรือลบ"), h("div", { class: "admin-editor-columns" }, structurePanel(), settingsPanel())));
@@ -113,8 +143,14 @@ function refreshTree() {
 }
 
 function stepStrip() {
-  const strip = h("div", { class: "admin-step-strip", role: "tablist", "aria-label": "ขั้นของฟอร์ม" });
+  // แท็บขั้นเลื่อนในกล่องของตัวเอง · ปุ่มเพิ่มขั้นและป้ายขั้นคงที่อยู่นอกกล่อง จึงไม่ตกขอบเมื่อมีหลายขั้น
+  const tabsBox = h("div", { class: "admin-step-strip__tabs", role: "tablist", "aria-label": "ขั้นของฟอร์ม" });
+  // แถวหลัก = แท็บ (เลื่อนแนวนอนได้) + ปุ่มเพิ่มขั้นตอน ติดกันเสมอ · แท็บเต็มแถวแล้วปุ่มค้างอยู่ขวาสุด ไม่ขึ้นบรรทัดใหม่
+  const mainRow = h("div", { class: "admin-step-strip__row" }, tabsBox);
+  const strip = h("div", { class: "admin-step-strip" }, mainRow);
   form.steps.forEach((step, index) => {
+    // ขั้นคงที่ (ชำระเงิน · มอบตัว) แก้ไม่ได้ จึงไม่แสดงเป็นแท็บ · บอกไว้ในป้ายขั้นคงที่ด้านขวาแทน
+    if (step.fixed) return;
     const active = step.id === activeStepId;
     let nameControl;
     if (renamingStepId === step.id && !step.fixed) {
@@ -124,12 +160,20 @@ function stepStrip() {
         if (event.key === "Escape") { renamingStepId = null; render(); }
       }, onBlur: () => { step.title = nameControl.value.trim() || original; renamingStepId = null; markDirty(); render(); } });
     } else {
-      nameControl = h("button", { type: "button", role: "tab", "aria-selected": active ? "true" : "false", title: step.title, class: "admin-step-tab__select", onClick: () => { activeStepId = step.id; selected = null; render(); } }, h("span", { class: "admin-step-tab__number" }, index + 1), h("span", { class: "admin-step-tab__name" }, step.title), step.fixed && icon("lock", { size: "sm" }));
+      nameControl = h("button", { type: "button", role: "tab", "aria-selected": active ? "true" : "false", title: step.title, class: "admin-step-tab__select", onClick: () => { activeStepId = step.id; selected = null; render(); } }, h("span", { class: "admin-step-tab__number" }, index + 1), h("span", { class: "admin-step-tab__name" }, step.title));
     }
     const more = !locked && !step.fixed ? stepMenu(step, index) : null;
-    strip.append(h("div", { class: `admin-step-tab${active ? " admin-step-tab--active" : ""}` }, nameControl, more));
+    // ลากแท็บสลับลำดับได้เฉพาะขั้นที่ไม่คงที่ (ชำระเงิน/มอบตัวอยู่ท้ายเสมอ)
+    const movable = !locked && !step.fixed && renamingStepId !== step.id;
+    const handle = movable && dragHandle("ลากเพื่อสลับลำดับขั้น");
+    const tabEl = h("div", { class: `admin-step-tab${active ? " admin-step-tab--active" : ""}` }, handle, nameControl, more);
+    if (movable) {
+      draggable(tabEl, handle, { kind: "step", id: step.id });
+      dropTarget(tabEl, { mode: "beside", accepts: (payload) => payload.kind === "step" && payload.id !== step.id, onDrop: (payload, where) => moveStepTo(payload.id, where === "after" ? index + 1 : index) });
+    }
+    tabsBox.append(tabEl);
   });
-  if (!locked) strip.append(button({ text: "เพิ่มขั้นตอน", variant: "outline-primary", size: "sm", iconLeft: "plus", onClick: addStep }));
+  if (!locked) mainRow.append(button({ text: "เพิ่มขั้นตอน", variant: "outline-primary", size: "sm", iconLeft: "plus", onClick: addStep }));
   strip.append(h("span", { class: "admin-step-strip__fixed-note" }, "ขั้นคงที่ สำหรับรอบถัดไป", icon("lock", { size: "sm" }), "ชำระเงิน", icon("lock", { size: "sm" }), "มอบตัว"));
   return strip;
 }
@@ -159,56 +203,193 @@ function move(list, index, delta) {
   markDirty(); render();
 }
 
+/** ลากแท็บขั้นไปวางที่ตำแหน่ง toIndex (ก่อนถอดออก) · ไม่ข้ามขั้นคงที่ · เงื่อนไขผิดลำดับ = ย้อนกลับ */
+function moveStepTo(id, toIndex) {
+  const from = form.steps.findIndex((step) => step.id === id);
+  const firstFixed = form.steps.findIndex((step) => step.fixed);
+  const lastFree = (firstFixed < 0 ? form.steps.length : firstFixed) - 1;
+  const index = Math.min(from < toIndex ? toIndex - 1 : toIndex, lastFree);
+  if (from < 0 || index === from) return;
+  const before = brokenConditions(form).length;
+  const [step] = form.steps.splice(from, 1);
+  form.steps.splice(index, 0, step);
+  if (brokenConditions(form).length > before) {
+    form.steps.splice(index, 1);
+    form.steps.splice(from, 0, step);
+    toast.show({ type: "error", message: editorCopy.moveBlocked });
+    return;
+  }
+  markDirty(); render();
+}
+
 function addStep() {
   const step = { id: uniqueId("step"), title: "ขั้นใหม่", sections: [] };
   const fixedIndex = form.steps.findIndex((item) => item.fixed);
   form.steps.splice(fixedIndex < 0 ? form.steps.length : fixedIndex, 0, step);
   activeStepId = step.id; selected = null; renamingStepId = step.id; markDirty(); render();
+  editor.querySelector(`[data-rename-step="${step.id}"]`)?.closest(".admin-step-tab")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  toast.show({ type: "success", message: editorCopy.stepAdded(form.steps.indexOf(step) + 1) });
 }
 
 function structurePanel() {
   const step = currentStep();
   const filter = search.trim().toLocaleLowerCase("th");
   const searchInput = createInput({ value: search, placeholder: "ค้นหาช่องในขั้นนี้", iconLeft: "search", ariaLabel: "ค้นหาช่องในขั้นนี้", onInput: (value) => { search = value; render(); } });
-  const sections = (step.sections || []).filter((section) => !filter || section.title.toLocaleLowerCase("th").includes(filter) || sectionFields(section).some((item) => item.label.toLocaleLowerCase("th").includes(filter)));
-  return h("aside", { class: "admin-editor-tree" }, h("header", { class: "admin-editor-tree__head" }, h("strong", {}, `ขั้นที่ ${form.steps.indexOf(step) + 1} · ${step.title}`), h("span", { class: "c-muted" }, `${schemaFields({ steps: [step] }).length} ช่อง · ${step.sections?.length || 0} Section`), searchInput.el), sections.length ? sections.map(sectionNode) : h("div", { class: "admin-editor-empty-state" }, h("strong", {}, filter ? "ไม่พบช่อง" : "ยังไม่มี Section ในขั้นนี้"), h("p", { class: "c-muted" }, filter ? "ลองใช้คำค้นอื่น" : "เพิ่ม Section เพื่อจัดกลุ่มช่อง แล้วค่อยเพิ่มช่องข้างใน")), !locked && button({ text: "เพิ่ม Section", variant: "outline-primary", fullWidth: true, iconLeft: "plus", onClick: addSection }));
-}
-
-function sectionNode(section, sectionIndex) {
-  const menu = entityMenu("Section", section, sectionIndex, currentStep().sections, sectionHasCore(section));
-  return h("section", { class: `admin-tree-section${selected?.kind === "section" && selected.id === section.id ? " admin-tree-selected" : ""}` },
-    h("button", { type: "button", class: "admin-tree-section__head", onClick: () => { selected = { kind: "section", id: section.id }; render(); } }, badge({ text: "Section", tone: "primary", size: "sm", dot: false }), h("strong", { title: section.title }, section.title), h("span", {}, `${sectionFields(section).length} ช่อง`), menu),
-    section.description && h("p", { class: "admin-tree-description" }, section.description),
-    (section.groups || []).map((group, groupIndex) => groupNode(section, group, groupIndex)),
-    (section.fields || []).map((item) => fieldNode(section, null, item)),
-    !locked && h("div", { class: "admin-tree-add-row" }, button({ text: "เพิ่มช่อง", variant: "link", iconLeft: "plus", onClick: () => addField(section) }), button({ text: "เพิ่ม Group", variant: "link", iconLeft: "plus", onClick: () => addGroup(section) })),
+  const all = step.sections || [];
+  const sections = all.filter((section) => !filter || section.title.toLocaleLowerCase("th").includes(filter) || sectionFields(section).some((item) => item.label.toLocaleLowerCase("th").includes(filter)));
+  // การ์ดโครงฟอร์ม (Figma N01 · Card โครงสร้างฟอร์ม): หัวการ์ด · แถบค้นหา · รายการ Section
+  return h("aside", { class: "admin-editor-tree" },
+    h("header", { class: "admin-editor-tree__head" }, h("strong", {}, `ขั้นที่ ${form.steps.indexOf(step) + 1} · ${step.title}`), h("span", { class: "c-muted" }, `${schemaFields({ steps: [step] }).length} ช่อง · ${all.length} Section`)),
+    h("div", { class: "admin-editor-tree__search" }, searchInput.el),
+    h("div", { class: "admin-editor-tree__body" },
+      sections.length ? sections.map((section) => sectionNode(section, all)) : h("div", { class: "admin-editor-empty-state" }, h("strong", {}, filter ? "ไม่พบช่อง" : "ยังไม่มี Section ในขั้นนี้"), h("p", { class: "c-muted" }, filter ? "ลองใช้คำค้นอื่น" : "เพิ่ม Section เพื่อจัดกลุ่มช่อง แล้วค่อยเพิ่มช่องข้างใน")),
+      !locked && button({ text: "เพิ่ม Section", variant: "outline-primary", fullWidth: true, iconLeft: "plus", onClick: addSection }),
+    ),
   );
 }
 
-function groupNode(section, group, groupIndex) {
-  const menu = entityMenu("Group", group, groupIndex, section.groups, group.fields?.some((item) => item.core));
-  return h("div", { class: `admin-tree-group${selected?.kind === "group" && selected.id === group.id ? " admin-tree-selected" : ""}` }, h("button", { type: "button", class: "admin-tree-group__head", onClick: () => { selected = { kind: "group", id: group.id }; render(); } }, badge({ text: "Group", tone: "secondary", size: "sm", dot: false }), h("strong", {}, group.title), h("span", {}, `${group.fields?.length || 0} ช่อง`), menu), (group.fields || []).map((item) => fieldNode(section, group, item)), !locked && button({ text: "เพิ่มช่องในแถวนี้", variant: "link", iconLeft: "plus", onClick: () => addField(section, group) }));
+/** ปุ่มเพิ่มในโครงฟอร์ม: กรอบเส้นประ (Figma "Add field") */
+function addButton(text, onClick) {
+  return button({ text, variant: "link", iconLeft: "plus", className: "admin-tree-add", onClick });
+}
+
+/** ปุ่มพับ/กาง Section หรือ Group · ตอนค้นหาแสดงทุกอย่าง จึงไม่มีปุ่มนี้ */
+function collapseToggle(id, title) {
+  if (search) return null;
+  const open = !collapsed.has(id);
+  return h("button", {
+    type: "button",
+    class: "admin-tree-toggle focus-ring",
+    "aria-expanded": String(open),
+    "aria-label": `${open ? "พับ" : "กาง"} ${title}`,
+    onClick: () => { if (open) collapsed.add(id); else collapsed.delete(id); refreshTree(); },
+  }, icon(open ? "chevron-down" : "chevron-right", { size: "sm" }));
+}
+
+function isOpen(id) { return Boolean(search) || !collapsed.has(id); }
+
+/*
+ * แถวในโครงฟอร์ม: <div แถว> [ที่จับลาก] <button เลือก> [ปุ่ม ⋯] — ปุ่มเลือกกับปุ่ม ⋯ เป็นพี่น้องกัน (ไม่ซ้อนปุ่ม)
+ * ลำดับใน Section มาจาก section.items รายการเดียว (ช่องและ Group ปนกันได้) ตรงกับที่ผู้ปกครองเห็น
+ * ลาก: Section สลับกับ Section · ช่อง/Group สลับในรายการของ Section · ช่องย้ายเข้า/ออก Group ได้ (Group ซ้อน Group ไม่ได้)
+ * ช่องหลักของระบบเรียงลำดับในรายการเดิมได้ แต่ย้ายไป Section/Group อื่นไม่ได้
+ */
+function treeRow({ className, payload, selectLabel, onSelect, toggle, content, menu }) {
+  const handle = !locked && dragHandle("ลากเพื่อเรียงลำดับ");
+  const row = h("div", { class: className }, handle, toggle, h("button", { type: "button", class: "admin-tree-row__select", "aria-label": selectLabel, onClick: onSelect }, content), menu);
+  return { row, handle, payload };
+}
+
+/** ที่วางของรายการหนึ่ง (Section ในขั้น · items ใน Section · ช่องใน Group) ตามตำแหน่ง index */
+function listDrop(el, list, index, accepts, mode = "between") {
+  if (locked) return;
+  dropTarget(el, {
+    mode,
+    accepts: (payload) => payload.id !== el.dataset.nodeId && accepts(payload) && (!payload.core || payload.list === list),
+    onDrop: (payload, where) => relocate(payload.id, list, where === "after" || where === "inside" ? (mode === "inside" ? list.length : index + 1) : index),
+  });
+}
+
+function isItemPayload(payload) { return payload.kind === "field" || payload.kind === "group"; }
+
+function sectionNode(section, sections) {
+  const index = sections.indexOf(section);
+  const items = (section.items ||= []);
+  const { row, handle } = treeRow({
+    className: "admin-tree-section__head",
+    selectLabel: `ตั้งค่า Section ${section.title}`,
+    onSelect: () => { selected = { kind: "section", id: section.id }; render(); },
+    toggle: collapseToggle(section.id, `Section ${section.title}`),
+    content: [badge({ text: "Section", tone: "primary", size: "sm", dot: false }), h("strong", { title: section.title }, section.title), h("span", { class: "admin-tree-count" }, `${sectionFields(section).length} ช่อง`)],
+    menu: entityMenu("Section", section, index, sections, sectionHasCore(section)),
+  });
+  const open = isOpen(section.id);
+  const addRow = !locked && open && h("div", { class: "admin-tree-add-row" }, addButton("เพิ่มช่อง", () => addField(section)), addButton("เพิ่ม Group", () => addGroup(section)));
+  const node = h("section", { class: `admin-tree-section${selected?.kind === "section" && selected.id === section.id ? " admin-tree-selected" : ""}`, dataset: { nodeId: section.id } },
+    row,
+    open && section.description && h("p", { class: "admin-tree-description" }, section.description),
+    open && items.map((entry, itemIndex) => (isGroup(entry) ? groupNode(section, entry, itemIndex) : fieldNode(section, null, entry, itemIndex))),
+    addRow,
+  );
+  if (!locked) {
+    draggable(node, handle, { kind: "section", id: section.id, list: sections });
+    listDrop(node, sections, index, (payload) => payload.kind === "section");
+    // วางท้าย Section (รวม Section ว่าง)
+    if (addRow) listDrop(addRow, items, items.length, isItemPayload, "inside");
+  }
+  return node;
+}
+
+function groupNode(section, group, itemIndex) {
+  const fields = (group.fields ||= []);
+  const core = fields.some((item) => item.core);
+  const { row, handle } = treeRow({
+    className: "admin-tree-group__head",
+    selectLabel: `ตั้งค่า Group ${group.title}`,
+    onSelect: () => { selected = { kind: "group", id: group.id }; render(); },
+    toggle: collapseToggle(group.id, `Group ${group.title}`),
+    content: [badge({ text: "Group", tone: "secondary", size: "sm", dot: false }), h("strong", { title: group.title }, group.title), h("span", { class: "admin-tree-count" }, `${fields.length} ช่อง`)],
+    menu: entityMenu("Group", group, itemIndex, section.items, core),
+  });
+  const open = isOpen(group.id);
+  const addInGroup = !locked && open && addButton("เพิ่มช่องในแถวนี้", () => addField(section, group));
+  const node = h("div", { class: `admin-tree-group${selected?.kind === "group" && selected.id === group.id ? " admin-tree-selected" : ""}`, dataset: { nodeId: group.id } },
+    row,
+    open && h("p", { class: "admin-tree-description" }, editorCopy.groupHint),
+    open && fields.map((item, fieldIndex) => fieldNode(section, group, item, fieldIndex)),
+    addInGroup,
+  );
+  if (!locked) {
+    draggable(node, handle, { kind: "group", id: group.id, list: section.items, core });
+    listDrop(node, section.items, itemIndex, isItemPayload);
+    // วางท้าย Group (รวม Group ว่าง) · รับเฉพาะช่อง
+    if (addInGroup) listDrop(addInGroup, fields, fields.length, (payload) => payload.kind === "field", "inside");
+  }
+  return node;
 }
 
 function entityMenu(kind, entity, index, list, core) {
   if (locked) return null;
-  const trigger = button({ text: "", variant: "ghost", size: "sm", iconLeft: "more-horizontal", attrs: { "aria-label": `เมนู ${kind} ${entity.title}` } });
-  const menu = dropdownMenu({ trigger, label: `เมนู ${kind}`, items: [
+  const trigger = button({ text: "", variant: "ghost", size: "sm", iconLeft: "more-horizontal", attrs: { "aria-label": `เมนู ${kind} ${entity.title || entity.label}` } });
+  const extra = kind === "Section"
+    ? [{ value: "add-field", label: "เพิ่มช่องใน Section นี้", onSelect: () => addField(entity) }, { value: "add-group", label: "เพิ่ม Group", onSelect: () => addGroup(entity) }]
+    : kind === "Group"
+      ? [{ value: "add-field", label: "เพิ่มช่องใน Group นี้", onSelect: () => addField(findSectionForGroup(entity.id), entity) }]
+      : [];
+  return dropdownMenu({ trigger, label: `เมนู ${kind}`, items: [
     { value: "settings", label: `ตั้งค่า ${kind}`, onSelect: () => { selected = { kind: kind.toLowerCase(), id: entity.id }; render(); } },
-    ...(kind === "Section" ? [{ value: "add-field", label: "เพิ่มช่องใน Section นี้", onSelect: () => addField(entity) }, { value: "add-group", label: "เพิ่ม Group", onSelect: () => addGroup(entity) }] : [{ value: "add-field", label: "เพิ่มช่องใน Group นี้", onSelect: () => { const section = findSectionForGroup(entity.id); addField(section, entity); } }]),
-    { value: "up", label: "ย้ายขึ้น", disabled: index === 0, onSelect: () => move(list, index, -1) },
-    { value: "down", label: "ย้ายลง", disabled: index === list.length - 1, onSelect: () => move(list, index, 1) },
+    ...extra,
+    { value: "up", label: "ย้ายขึ้น", disabled: index === 0, onSelect: () => relocate(entity.id, list, index - 1) },
+    { value: "down", label: "ย้ายลง", disabled: index === list.length - 1, onSelect: () => relocate(entity.id, list, index + 2) },
     { type: "divider" },
     { value: "delete", label: `ลบ ${kind}`, tone: "danger", disabled: core, description: core ? `${kind} นี้มีช่องหลักของระบบ ลบไม่ได้` : "", onSelect: () => confirmDelete(kind.toLowerCase(), entity) },
-  ] });
-  menu.el.addEventListener("click", (event) => event.stopPropagation());
-  return menu.el;
+  ] }).el;
 }
 
-function fieldNode(section, group, item) {
+function fieldNode(section, group, item, index) {
   const type = fieldType(item.type);
   if (search && !item.label.toLocaleLowerCase("th").includes(search.toLocaleLowerCase("th"))) return null;
-  return h("button", { type: "button", class: `admin-tree-field${selected?.kind === "field" && selected.id === item.id ? " admin-tree-field--active" : ""}`, onClick: () => { selected = { kind: "field", id: item.id, sectionId: section.id, groupId: group?.id }; render(); } }, icon(FIELD_TYPE_ICONS[item.type] || "file", { size: "sm" }), h("span", { class: "admin-tree-field__copy" }, h("strong", {}, item.label), h("span", {}, type?.label || item.type)), item.required && badge({ text: "บังคับ", tone: "danger", size: "sm", dot: false }), item.core && icon("lock", { size: "sm" }), form.conditions?.some((condition) => condition.sourceFieldId === item.id || condition.targets?.includes(item.id)) && h("span", { class: "admin-tree-field__condition", title: "มีเงื่อนไข" }, icon("git-branch", { size: "sm" })));
+  const list = group ? group.fields : section.items;
+  const hasCondition = form.conditions?.some((condition) => condition.sourceFieldId === item.id || condition.targets?.includes(item.id));
+  const { row, handle } = treeRow({
+    className: `admin-tree-field${selected?.kind === "field" && selected.id === item.id ? " admin-tree-field--active" : ""}`,
+    selectLabel: `ตั้งค่าช่อง ${item.label}`,
+    onSelect: () => { selected = { kind: "field", id: item.id }; render(); },
+    content: [
+      icon(FIELD_TYPE_ICONS[item.type] || "file"),
+      h("span", { class: "admin-tree-field__copy" }, h("strong", {}, item.label), h("span", {}, type?.label || item.type)),
+      item.required && badge({ text: "บังคับ", tone: "danger", size: "sm", dot: false }),
+      item.core && icon("lock", { size: "sm" }),
+      hasCondition && h("span", { class: "admin-tree-field__condition", title: "มีเงื่อนไข" }, icon("git-branch", { size: "sm" })),
+    ],
+  });
+  row.dataset.nodeId = item.id;
+  if (!locked) {
+    draggable(row, handle, { kind: "field", id: item.id, list, core: item.core });
+    // ช่องใน Group รับเฉพาะช่อง · ช่องระดับ Section รับทั้งช่องและ Group
+    listDrop(row, list, index, group ? (payload) => payload.kind === "field" : isItemPayload);
+  }
+  return row;
 }
 
 function settingsPanel() {
@@ -242,7 +423,7 @@ function fieldSettings(item) {
   const typeControl = (a) => createSelect({ ...a, value: item.type, options: typeSelectOptions(), searchable: true, disabled: item.core || locked, onChange: (value) => changeType(item, value) });
   const locations = form.steps.filter((step) => !step.fixed).flatMap((step) => (step.sections || []).flatMap((section) => [
     { value: `${section.id}|`, label: `ขั้นที่ ${form.steps.indexOf(step) + 1} › ${section.title}` },
-    ...(section.groups || []).map((group) => ({ value: `${section.id}|${group.id}`, label: `ขั้นที่ ${form.steps.indexOf(step) + 1} › ${section.title} › ${group.title}` })),
+    ...sectionItems(section).filter(isGroup).map((group) => ({ value: `${section.id}|${group.id}`, label: `ขั้นที่ ${form.steps.indexOf(step) + 1} › ${section.title} › ${group.title}` })),
   ]));
   const here = locateField(item.id);
   const locationControl = (a) => createSelect({ ...a, value: here ? `${here.section.id}|${here.group?.id || ""}` : "", options: locations, disabled: item.core || locked, onChange: (value) => moveField(item, value) });
@@ -261,13 +442,55 @@ function fieldSettings(item) {
   ], !item.core && (() => confirmDelete("field", item)), "ลบช่อง");
 }
 
-function locateField(fieldId) {
-  for (const step of form.steps) for (const section of step.sections || []) {
-    if ((section.fields || []).some((item) => item.id === fieldId)) return { step, section, group: null };
-    const group = (section.groups || []).find((g) => (g.fields || []).some((item) => item.id === fieldId));
-    if (group) return { step, section, group };
+/**
+ * หาที่อยู่ของ Section / ช่อง / Group จาก id
+ * → { list, index, step, section?, group? } · list = รายการที่มันอยู่ (step.sections · section.items · group.fields)
+ */
+function containerOf(id) {
+  for (const step of form.steps) {
+    const sections = step.sections || [];
+    const sectionIndex = sections.findIndex((section) => section.id === id);
+    if (sectionIndex >= 0) return { list: sections, index: sectionIndex, step };
+    for (const section of sections) {
+      const items = (section.items ||= []);
+      const itemIndex = items.findIndex((item) => item.id === id);
+      if (itemIndex >= 0) return { list: items, index: itemIndex, step, section, group: null };
+      for (const group of items.filter(isGroup)) {
+        const fields = (group.fields ||= []);
+        const fieldIndex = fields.findIndex((item) => item.id === id);
+        if (fieldIndex >= 0) return { list: fields, index: fieldIndex, step, section, group };
+      }
+    }
   }
   return null;
+}
+
+function locateField(fieldId) {
+  const found = containerOf(fieldId);
+  return found?.section ? found : null;
+}
+
+/**
+ * ย้าย Section / ช่อง / Group ไปที่ list ตำแหน่ง toIndex (ตำแหน่งก่อนถอดออก เหมือนวางก่อนแถวที่ toIndex)
+ * ถ้าทำให้เงื่อนไขผิดลำดับ (เป้าหมายอยู่ก่อนช่องตัดสิน) จะย้อนกลับและแจ้งเตือน
+ */
+function relocate(id, toList, toIndex) {
+  const from = containerOf(id);
+  if (!from) return;
+  const before = brokenConditions(form).length;
+  const [entry] = from.list.splice(from.index, 1);
+  let index = from.list === toList && from.index < toIndex ? toIndex - 1 : toIndex;
+  index = Math.max(0, Math.min(index, toList.length));
+  toList.splice(index, 0, entry);
+  if (from.list === toList && index === from.index) return;
+  if (brokenConditions(form).length > before) {
+    toList.splice(index, 1);
+    from.list.splice(from.index, 0, entry);
+    toast.show({ type: "error", message: editorCopy.moveBlocked });
+    render();
+    return;
+  }
+  markDirty(); render();
 }
 
 function moveField(item, value) {
@@ -275,22 +498,13 @@ function moveField(item, value) {
   const from = locateField(item.id);
   const toSection = form.steps.flatMap((step) => step.sections || []).find((section) => section.id === sectionId);
   if (!from || !toSection) return;
-  const toGroup = groupId ? toSection.groups?.find((group) => group.id === groupId) : null;
-  const fromList = from.group ? from.group.fields : from.section.fields;
-  const toList = toGroup ? (toGroup.fields ||= []) : (toSection.fields ||= []);
-  if (fromList === toList) return;
-  const index = fromList.indexOf(item);
-  const before = brokenConditions(form).length;
-  fromList.splice(index, 1); toList.push(item);
-  if (brokenConditions(form).length > before) {
-    toList.pop(); fromList.splice(index, 0, item);
-    toast.show({ type: "error", message: editorCopy.moveBlocked });
-    render();
-    return;
-  }
+  const toGroup = groupId ? sectionItems(toSection).find((entry) => isGroup(entry) && entry.id === groupId) : null;
+  const toList = toGroup ? (toGroup.fields ||= []) : (toSection.items ||= []);
+  if (from.list === toList) return;
+  relocate(item.id, toList, toList.length);
   activeStepId = form.steps.find((step) => (step.sections || []).includes(toSection))?.id || activeStepId;
   selected = { kind: "field", id: item.id };
-  markDirty(); render();
+  render();
 }
 
 async function changeType(item, type) {
@@ -311,8 +525,10 @@ async function changeType(item, type) {
 
 function goTo(targetId) {
   if (tab === "conditions") {
-    location.href = `${ADMIN_ROUTES.formEdit(form.id)}&focus=${encodeURIComponent(targetId)}`;
-    return;
+    tab = "structure";
+    const url = new URL(location.href);
+    url.searchParams.delete("tab");
+    history.replaceState(null, "", url);
   }
   for (const step of form.steps) for (const section of step.sections || []) {
     if (section.id === targetId) { activeStepId = step.id; selected = { kind: "section", id: section.id }; search = ""; render(); return; }
@@ -335,12 +551,12 @@ function textareaSetting(label, object, key) {
 }
 
 function addSection() {
-  const section = { id: uniqueId("section"), title: "Section ใหม่", description: "", fields: [], groups: [] };
+  const section = { id: uniqueId("section"), title: "Section ใหม่", description: "", items: [] };
   currentStep().sections ||= []; currentStep().sections.push(section); selected = { kind: "section", id: section.id }; markDirty(); render();
 }
 function addGroup(section) {
-  const group = { id: uniqueId("group"), title: "Group ใหม่", fields: [] };
-  section.groups ||= []; section.groups.push(group); selected = { kind: "group", id: group.id }; markDirty(); render();
+  const group = { kind: "group", id: uniqueId("group"), title: "Group ใหม่", fields: [] };
+  (section.items ||= []).push(group); selected = { kind: "group", id: group.id }; markDirty(); render();
 }
 function addField(section, group = null) {
   if (locked) return;
@@ -350,22 +566,21 @@ function addField(section, group = null) {
 }
 function createField(type) {
   const section = form.steps.flatMap((step) => step.sections || []).find((item) => item.id === selected.sectionId);
-  const group = selected.groupId ? section?.groups?.find((item) => item.id === selected.groupId) : null;
+  const group = selected.groupId ? sectionItems(section || {}).find((entry) => isGroup(entry) && entry.id === selected.groupId) : null;
   if (!section) return;
   const item = createSchemaField(type, { id: uniqueId("field"), label: fieldType(type)?.category === "preset" ? fieldType(type).label : "ช่องใหม่" });
-  (group ? (group.fields ||= []) : (section.fields ||= [])).push(item);
+  (group ? (group.fields ||= []) : (section.items ||= [])).push(item);
   selected = { kind: "field", id: item.id };
   markDirty(); render();
   editor.querySelector(".admin-editor-settings input:not([disabled])")?.focus();
 }
 
-function sectionFields(section) { return [...(section.fields || []), ...(section.groups || []).flatMap((group) => group.fields || [])]; }
 function sectionHasCore(section) { return sectionFields(section).some((item) => item.core); }
-function findSectionForGroup(groupId) { return currentStep().sections?.find((section) => section.groups?.some((group) => group.id === groupId)); }
+function findSectionForGroup(groupId) { return containerOf(groupId)?.section; }
 function findSelected() {
   const step = currentStep();
   if (selected.kind === "section") return step.sections?.find((section) => section.id === selected.id);
-  if (selected.kind === "group") return step.sections?.flatMap((section) => section.groups || []).find((group) => group.id === selected.id);
+  if (selected.kind === "group") return step.sections?.flatMap((section) => sectionItems(section).filter(isGroup)).find((group) => group.id === selected.id);
   return schemaFields(form).find((item) => item.id === selected.id);
 }
 
@@ -390,10 +605,11 @@ function removeEntity(kind, entity) {
   form.conditions = (form.conditions || []).map((condition) => ({ ...condition, targets: (condition.targets || []).filter((target) => !gone.has(target)) })).filter((condition) => !gone.has(condition.sourceFieldId) && condition.targets.length);
   if (kind === "step") { form.steps = form.steps.filter((step) => step.id !== entity.id); activeStepId = form.steps.find((step) => !step.fixed)?.id; }
   else if (kind === "section") currentStep().sections = currentStep().sections.filter((section) => section.id !== entity.id);
-  else if (kind === "group") { const section = findSectionForGroup(entity.id); section.groups = section.groups.filter((group) => group.id !== entity.id); }
   else {
-    form.steps.forEach((step) => (step.sections || []).forEach((section) => { section.fields = (section.fields || []).filter((item) => item.id !== entity.id); (section.groups || []).forEach((group) => { group.fields = (group.fields || []).filter((item) => item.id !== entity.id); }); }));
-    form.conditions = (form.conditions || []).filter((condition) => condition.sourceFieldId !== entity.id && !condition.targets?.includes(entity.id));
+    // Group และช่อง: ถอดออกจากรายการที่มันอยู่ (section.items หรือ group.fields)
+    const found = containerOf(entity.id);
+    if (found) found.list.splice(found.index, 1);
+    if (kind === "field") form.conditions = (form.conditions || []).filter((condition) => condition.sourceFieldId !== entity.id && !condition.targets?.includes(entity.id));
   }
   selected = null; markDirty(); render(); toast.show({ type: "success", message: `ลบ “${entity.title || entity.label}” แล้ว` });
 }
@@ -402,7 +618,7 @@ async function save() {
   const result = validateFormSchema(form);
   if (!result.valid) return toast.show({ type: "error", message: result.errors[0] });
   updateButton(saveButton, { loading: true });
-  try { form = await updateAdminForm(form.id, form); dirty = false; unsaved.hidden = true; document.title = `${form.name} · ${adminContent.brand}`; toast.show({ type: "success", message: "บันทึกฟอร์มแล้ว" }); }
+  try { form = await updateAdminForm(form.id, form); dirty = false; document.title = `${form.name} · ${adminContent.brand}`; updateHeader(); toast.show({ type: "success", message: "บันทึกฟอร์มแล้ว" }); }
   catch (error) { toast.show({ type: "error", message: errorMessage(error), actionLabel: "ลองอีกครั้ง", onAction: save }); }
   finally { updateButton(saveButton, { loading: false }); }
 }

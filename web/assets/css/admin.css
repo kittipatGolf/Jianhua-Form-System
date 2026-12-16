@@ -277,16 +277,36 @@
   flex-direction: column;
 }
 .admin-form-editor { gap: 0; }
-.admin-editor-status { min-height: 1.25rem; }
 .admin-editor-workspace { gap: 0.625rem; }
+/*
+ * แถบขั้น: [แถวหลัก: แท็บ + ปุ่มเพิ่มขั้นตอน] [หมายเหตุขั้นคงที่]
+ * แท็บเยอะจนเต็มแถว = เลื่อนเฉพาะแท็บ ปุ่มเพิ่มค้างอยู่ขวาสุดของแถวเดิม · หมายเหตุลงบรรทัดถัดไปเมื่อที่ไม่พอ
+ */
 .admin-step-strip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.375rem;
-  overflow-x: auto;
+  gap: 0.75rem;
   padding: 0.75rem;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
+}
+.admin-step-strip__row {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-step-strip__row > .btn { flex-shrink: 0; white-space: nowrap; }
+/* แท็บขั้นเลื่อนแนวนอนในกล่องนี้ (ปุ่มเพิ่มขั้นอยู่นอกกล่อง) */
+.admin-step-strip__tabs {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0.375rem;
+  overflow-x: auto;
 }
 .admin-step-tab {
   display: flex;
@@ -315,13 +335,20 @@
 .admin-step-rename { width: 12rem; margin: 0.25rem; }
 .admin-step-strip__fixed-note { display: flex; margin-left: auto; align-items: center; gap: 0.375rem; color: var(--color-text-muted); white-space: nowrap; }
 .admin-editor-hint { color: var(--color-text-muted); }
-.admin-editor-columns { display: grid; grid-template-columns: minmax(16rem, 23rem) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.admin-editor-columns { display: grid; grid-template-columns: minmax(16rem, 25rem) minmax(0, 1fr); align-items: start; gap: 1rem; }
 @media (width < 56rem) { .admin-editor-columns { grid-template-columns: minmax(0, 1fr); } }
-.admin-editor-tree { gap: 0.75rem; padding: 1rem; border: 1px solid var(--color-border); background: var(--color-surface); }
-.admin-editor-tree__head { display: grid; grid-template-columns: 1fr auto; gap: 0.625rem; align-items: center; }
-.admin-editor-tree__head .control-wrap { grid-column: 1 / -1; }
-.admin-tree-section { gap: 0.5rem; padding-left: 0.5rem; border-left: 2px solid var(--color-primary-subtle); }
-.admin-tree-group { gap: 0.5rem; margin-left: 0.75rem; padding-left: 0.5rem; border-left: 1px dashed var(--color-border); }
+/*
+ * การ์ดโครงฟอร์ม · ตาม Figma N01 (Card โครงสร้างฟอร์ม)
+ * หัวการ์ด 16/20/12/20 · แถบค้นหา 0/16/16 · ตัวการ์ด 16 ห่างกัน 20
+ * Section: เส้นซ้าย 2px สีฟ้าอ่อน เว้น 12 · Group: เส้นซ้าย 2px สีเส้นขอบ เว้น 12 · ทั้งสองห่างกัน 8
+ * หัว Section/Group ไม่มีกรอบ (8/8/8/4) · แถวช่องมีกรอบ 1px มุม 2px (10/12/10/8 ห่าง 10)
+ */
+.admin-editor-tree { gap: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.admin-editor-tree__head { display: flex; align-items: center; justify-content: space-between; gap: 0.625rem; padding: 1rem 1.25rem 0.75rem; }
+.admin-editor-tree__search { padding: 0 1rem 1rem; border-bottom: 1px solid var(--color-border); }
+.admin-editor-tree__body { display: flex; flex-direction: column; gap: 1.25rem; padding: 1rem; }
+.admin-tree-section { gap: 0.5rem; padding-left: 0.75rem; border-left: 2px solid var(--color-primary-border); }
+.admin-tree-group { gap: 0.5rem; padding-left: 0.75rem; border-left: 2px solid var(--color-border); }
 .admin-tree-section__head,
 .admin-tree-group__head,
 .admin-tree-field {
@@ -329,27 +356,82 @@
   width: 100%;
   min-width: 0;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
   color: var(--color-text);
   text-align: left;
   font: inherit;
 }
-.admin-tree-section__head > strong,
-.admin-tree-group__head > strong,
+.admin-tree-section__head,
+.admin-tree-group__head { gap: 0.5rem; padding: 0.5rem 0.5rem 0.5rem 0.25rem; }
+.admin-tree-field {
+  gap: 0.625rem;
+  padding: 0.625rem 0.75rem 0.625rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+}
+.admin-tree-toggle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+/* ปุ่มเลือกในแถว (แถวเป็น div · ปุ่มเลือกกับปุ่ม ⋯ เป็นพี่น้องกัน) */
+.admin-tree-row__select {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-tree-row__select > strong,
 .admin-tree-field__copy { flex: 1; min-width: 0; }
-.admin-tree-section__head .dropdown,
-.admin-tree-group__head .dropdown { margin-left: auto; }
-.admin-tree-selected > :first-child,
+.admin-tree-row__select > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-tree-count { flex-shrink: 0; color: var(--color-text-muted); font-size: var(--font-size-caption); }
+
+/* ลากเรียงลำดับ (js/admin/form-editor/sortable.js) */
+.admin-drag-handle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--color-text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+.admin-drag-handle:active { cursor: grabbing; }
+.admin-dragging { opacity: 0.4; }
+[data-drop="before"] { box-shadow: 0 -2px 0 var(--color-primary); }
+[data-drop="after"] { box-shadow: 0 2px 0 var(--color-primary); }
+.admin-step-tab[data-drop="before"] { box-shadow: -2px 0 0 var(--color-primary); }
+.admin-step-tab[data-drop="after"] { box-shadow: 2px 0 0 var(--color-primary); }
+[data-drop="inside"] { outline: 2px dashed var(--color-primary); outline-offset: -2px; }
+.admin-tree-selected > :first-child { background: var(--color-primary-subtle); }
 .admin-tree-field--active { border-color: var(--color-primary); background: var(--color-primary-subtle); }
 .admin-tree-field__copy { display: flex; flex-direction: column; }
 .admin-tree-field__copy > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-tree-field__copy > span,
 .admin-tree-description { color: var(--color-text-muted); font-size: var(--font-size-caption); line-height: var(--font-line-height-caption); }
-.admin-tree-description { padding-inline: 0.5rem; }
-.admin-tree-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.375rem; border: 1px dashed var(--color-border); }
+.admin-tree-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+/* ปุ่มเพิ่ม (Figma "Add field"): กรอบเส้นประ 1px มุม 2px สูง 42 */
+.admin-tree-add.btn {
+  width: 100%;
+  min-height: 2.625rem;
+  justify-content: center;
+  padding: 0.625rem 0.75rem;
+  border: 1px dashed var(--color-border-field);
+  border-radius: var(--radius-button);
+  text-decoration: none;
+}
 .admin-editor-settings { min-height: 10rem; }
 .admin-editor-settings .card__body { gap: 1rem; }
 .admin-editor-empty { display: grid; min-height: 8rem; place-items: center; text-align: center; }
@@ -516,8 +598,10 @@
 .admin-accept__list { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
 
 /* ---------- เงื่อนไข (N70, C02, C03) ---------- */
-.admin-conditions { display: flex; flex-direction: column; gap: 1rem; }
+/* แท็บเงื่อนไข: เว้นจากแถบแท็บด้านบน (แท็บขั้นตอนไม่เว้น เพราะกรอบแท็บขั้นต่อกับแถบแท็บ) */
+.admin-conditions { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
 .admin-conditions .card__body { gap: 0.75rem; }
+.admin-conditions__toolbar { display: flex; justify-content: flex-end; }
 .admin-condition {
   display: flex;
   align-items: center;
@@ -562,7 +646,15 @@
   font-size: var(--font-size-caption);
   line-height: var(--font-line-height-caption);
 }
-.admin-condition-step__source--system { border-color: var(--color-info, var(--color-primary)); color: var(--color-text); }
+/* ป้าย "ระบบกำหนด" (Figma: ตัวอักษร #00828F ขอบ #00BCD4 พื้นขาว มุม 10px 11px Medium) */
+.admin-condition-step__source--system {
+  border-color: var(--color-info);
+  border-radius: var(--radius-tag);
+  background: var(--color-surface);
+  color: var(--color-info-text);
+  font-size: var(--font-size-badge);
+  font-weight: var(--font-weight-label);
+}
 .admin-chip-row,
 .admin-condition-targets { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .admin-condition-target-picker { min-width: 16rem; flex: 1; }
@@ -574,7 +666,6 @@
   border-radius: var(--radius-chip);
   background: var(--color-surface-muted);
 }
-.admin-step-strip > .btn { flex-shrink: 0; white-space: nowrap; }
 
 /* ---------- ดูตัวอย่างฟอร์ม (N80) ---------- */
 .admin-preview { display: flex; flex-direction: column; gap: 1rem; }

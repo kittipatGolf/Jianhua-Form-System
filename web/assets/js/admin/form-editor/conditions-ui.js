@@ -80,6 +80,8 @@ export function conditionsTab(ctx) {
     "div",
     { class: "admin-conditions" },
     alert({ type: "info", text: copy.tabAlert }),
+    // ปุ่มเพิ่มอยู่ในเนื้อหาแท็บ (หัวหน้าเก็บปุ่มบันทึก/เผยแพร่ไว้เหมือนแท็บอื่น) · ตอนว่างใช้ปุ่มในกล่องว่างแทน
+    conditions.length > 0 && !ctx.locked && h("div", { class: "admin-conditions__toolbar" }, button({ text: copy.add, iconLeft: "plus", onClick: () => openConditionDialog(ctx) })),
     conditions.length
       ? steps.map((step) => {
         const list = conditions.filter((condition) => stepOf(ctx.form, condition.sourceFieldId) === step);
@@ -161,6 +163,8 @@ export function openConditionDialog(ctx, { condition, sourceFieldId } = {}) {
   }
 
   function draw() {
+    // select ไม่เปลี่ยนค่าที่แสดงเอง (ค่ามาจาก draft) ต้องตั้งทุกครั้งที่วาด
+    sourceSelect.setValue(draft.sourceFieldId);
     const source = fields.find((item) => item.id === draft.sourceFieldId);
     const values = source ? conditionValues(source, ctx.formOptions) : [];
     valuesSlot.replaceChildren(...(values.length
