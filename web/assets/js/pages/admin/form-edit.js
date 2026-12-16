@@ -124,6 +124,7 @@ function uniqueId(prefix) { return `${prefix}-${crypto.randomUUID?.() ?? Date.no
 
 function render() {
   updateHeader();
+  const stepScroll = editor.querySelector(".admin-step-strip__tabs")?.scrollLeft ?? 0;
   const tabBar = tabs({
     label: "ส่วนของตัวแก้ฟอร์ม", active: tab, onChange: switchTab,
     items: [
@@ -132,7 +133,21 @@ function render() {
     ],
   });
   replace(editor, tabBar.el, tab === "conditions" ? conditionsTab(ctx) : h("div", { class: "admin-editor-workspace" }, stepStrip(), h("p", { class: "admin-editor-hint" }, "ลากแท็บเพื่อสลับลำดับ · กดปุ่มจุดสามจุดบนแท็บเพื่อเปลี่ยนชื่อ ย้าย หรือลบ"), h("div", { class: "admin-editor-columns" }, structurePanel(), settingsPanel())));
+  keepActiveStepVisible(stepScroll);
   if (renamingStepId) editor.querySelector(`[data-rename-step="${renamingStepId}"]`)?.focus();
+}
+
+/** แถบแท็บขั้นถูกสร้างใหม่ทุกครั้งที่ render: คงตำแหน่งเลื่อนเดิม แล้วเลื่อนแท็บที่เลือกอยู่ (รวมขั้นที่เพิ่งเพิ่ม) เข้ามาในแถบ · เลื่อนเฉพาะแนวนอนของแถบ ไม่เลื่อนหน้า */
+function keepActiveStepVisible(previousScroll) {
+  const box = editor.querySelector(".admin-step-strip__tabs");
+  if (!box) return;
+  box.scrollLeft = previousScroll;
+  const tab = box.querySelector(".admin-step-tab--active");
+  if (!tab) return;
+  const boxRect = box.getBoundingClientRect();
+  const tabRect = tab.getBoundingClientRect();
+  if (tabRect.left < boxRect.left) box.scrollLeft -= boxRect.left - tabRect.left;
+  else if (tabRect.right > boxRect.right) box.scrollLeft += tabRect.right - boxRect.right;
 }
 
 /** วาดใหม่เฉพาะโครงช่องฝั่งซ้าย (ป้ายบังคับ ฯลฯ) · แผงตั้งค่าที่กำลังแก้อยู่ไม่ถูกสร้างใหม่ ปุ่มและ animation จึงไม่กระตุก */
@@ -227,7 +242,6 @@ function addStep() {
   const fixedIndex = form.steps.findIndex((item) => item.fixed);
   form.steps.splice(fixedIndex < 0 ? form.steps.length : fixedIndex, 0, step);
   activeStepId = step.id; selected = null; renamingStepId = step.id; markDirty(); render();
-  editor.querySelector(`[data-rename-step="${step.id}"]`)?.closest(".admin-step-tab")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   toast.show({ type: "success", message: editorCopy.stepAdded(form.steps.indexOf(step) + 1) });
 }
 
@@ -407,7 +421,7 @@ function settingsPanel() {
 function sectionSettings(section) {
   const core = sectionHasCore(section);
   return settingsCard(`ตั้งค่า Section · ${section.title}`, [
-    inputSetting("ชื่อ Section", section, "title", true),
+    inputSetting("ชื่อ Section", section, "title", true, "ตั้งค่า Section"),
     inputSetting("คำอธิบาย (ถ้ามี)", section, "description"),
     core && alert({ type: "danger", text: "Section นี้มีช่องหลักของระบบ ลบ Section ไม่ได้ แต่ยังเพิ่มช่องหรือคำอธิบายได้" }),
   ], !core && (() => confirmDelete("section", section)), "ลบ Section");
@@ -415,7 +429,7 @@ function sectionSettings(section) {
 
 function groupSettings(group) {
   const core = group.fields?.some((item) => item.core);
-  return settingsCard(`ตั้งค่า Group · ${group.title}`, [inputSetting("ชื่อ Group", group, "title", true), core && alert({ type: "danger", text: "Group นี้มีช่องหลักของระบบ ลบ Group ไม่ได้" })], !core && (() => confirmDelete("group", group)), "ลบ Group");
+  return settingsCard(`ตั้งค่า Group · ${group.title}`, [inputSetting("ชื่อ Group", group, "title", true, "ตั้งค่า Group"), core && alert({ type: "danger", text: "Group นี้มีช่องหลักของระบบ ลบ Group ไม่ได้" })], !core && (() => confirmDelete("group", group)), "ลบ Group");
 }
 
 function fieldSettings(item) {
@@ -433,7 +447,7 @@ function fieldSettings(item) {
   return settingsCard(`ตั้งค่าช่อง · ${item.label}`, [
     item.core && alert({ type: "primary", title: "ช่องหลักของระบบ", text: "ใช้ใน PDF ใบสมัคร · ลบ ย้าย และเปลี่ยนชนิดไม่ได้ แต่แก้ชื่อและข้อความช่วยได้" }),
     h("div", { class: "admin-settings-row" }, field({ label: editorCopy.fieldType, required: true, control: typeControl }).el, field({ label: editorCopy.location, required: true, control: locationControl }).el),
-    inputSetting(editorCopy.fieldLabel, item, "label", true),
+    inputSetting(editorCopy.fieldLabel, item, "label", true, "ตั้งค่าช่อง"),
     textareaSetting(editorCopy.help, item, "help"),
     specific.length > 0 && h("section", { class: "admin-type-settings" }, h("strong", { class: "t-label" }, editorCopy.typeSettingsTitle), specific),
     required.el,
@@ -543,8 +557,16 @@ function settingsCard(title, children, onDelete, deleteLabel) {
   return card({ title, className: "admin-editor-settings", actions: onDelete && button({ text: deleteLabel, variant: "light", iconLeft: "trash", disabled: locked, onClick: onDelete }), children: children.filter(Boolean) });
 }
 
-function inputSetting(label, object, key, required = false) {
-  return field({ label, required, control: (a) => createInput({ ...a, value: object[key] || "", disabled: locked, onInput: (value) => { object[key] = value; markDirty(); } }) }).el;
+/** titlePrefix = ช่องนี้คือชื่อของสิ่งที่เลือกอยู่: พิมพ์แล้วรายการซ้ายและหัวแผงเปลี่ยนตามทันที (วาดเฉพาะรายการซ้าย ช่องที่กำลังพิมพ์จึงไม่หลุด focus) */
+function inputSetting(label, object, key, required = false, titlePrefix) {
+  return field({ label, required, control: (a) => createInput({ ...a, value: object[key] || "", disabled: locked, onInput: (value) => {
+    object[key] = value;
+    markDirty();
+    if (!titlePrefix) return;
+    refreshTree();
+    const title = editor.querySelector(".admin-editor-settings .card__title");
+    if (title) title.textContent = `${titlePrefix} · ${value}`;
+  } }) }).el;
 }
 function textareaSetting(label, object, key) {
   return field({ label, control: (a) => createTextarea({ ...a, value: object[key] || "", disabled: locked, onInput: (value) => { object[key] = value; markDirty(); } }) }).el;
