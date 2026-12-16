@@ -102,7 +102,8 @@ export function typeSettings(item, ctx) {
     case "file":
       return [acceptEditor(item, ctx), row(num(copy.maxMb, "maxMb", { min: 1 }), num(copy.maxFiles, "maxFiles", { min: 1, locked: item.core, help: item.core ? copy.coreSingleFile : undefined }))];
     case "image":
-      return [row(num(copy.maxMb, "maxMb", { min: 1 }), num(copy.maxImages, "maxFiles", { min: 1, locked: item.core, help: item.core ? copy.coreSingleFile : undefined })), note(copy.imageNote)];
+      // ช่องรูปแนบได้ทีละ 1 รูปเสมอ (มีแบบเฉพาะอัปโหลดทีละรูปพร้อมรูปตัวอย่าง) จึงไม่มีช่องจำนวนรูป
+      return [row(num(copy.maxMb, "maxMb", { min: 1 })), note(copy.imageNote)];
     case "signature":
       return [note(copy.signatureNote)];
     case "acceptance":
